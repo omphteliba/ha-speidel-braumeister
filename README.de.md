@@ -345,7 +345,7 @@ Bei Problemen oder Fragen:
 
 Diese Integration ist unter der [MIT-Lizenz](LICENSE) lizenziert.
 
-Dies ist ein inoffizielles Community-Projekt. Es steht in keiner Verbindung zur Speidel Tank- und Behälterbau GmbH und wird von ihr weder unterstützt noch empfohlen. „Speidel“ und „Braumeister“ sind Marken ihres Inhabers und werden hier nur verwendet, um die unterstützten Geräte zu benennen.
+Dies ist ein inoffizielles Community-Projekt. Es steht in keiner Verbindung zur Speidel Tank- und Behälterbau GmbH und wird von ihr weder unterstützt noch empfohlen. „Speidel“ und „Braumeister“ sind Marken ihres Inhabers und werden hier verwendet, um die unterstützten Geräte zu benennen. Die Logos von Speidel und Braumeister werden mit freundlicher Genehmigung der Speidel Tank- und Behälterbau GmbH verwendet; sie fallen nicht unter die MIT-Lizenz.
 
 ## Danksagung
 

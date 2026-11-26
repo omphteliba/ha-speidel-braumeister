@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- App icon and logo: the Speidel and Braumeister logos, used with permission of Speidel
 - Local control for the later brewing steps: confirm rest end, malt pipe removed, lid,
   hop addition, brew complete, whirlpool and "Prost"; start the boil; pause, resume and
   abort while heating to boil. Off by default; starting the boil and resuming need
