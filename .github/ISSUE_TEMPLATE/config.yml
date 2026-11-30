@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Show and tell
+    url: https://github.com/omphteliba/ha-speidel-braumeister/discussions/categories/show-and-tell
+    about: Built something with the integration or the Bridge (dashboards, automations, blueprints)? Share it here, not as an issue.
+  - name: Questions
+    url: https://github.com/omphteliba/ha-speidel-braumeister/discussions/categories/q-a
+    about: Questions about setup or use. Issues are for bugs and feature requests.
