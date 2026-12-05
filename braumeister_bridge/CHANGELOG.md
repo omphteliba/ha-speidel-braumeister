@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Set cloud forwarding, local control permissions, and recipe uploads per Braumeister
+  in `device_settings`. Each device inherits any options it omits and has its own pending commands and uploads.
 - App icon and logo: the Speidel and Braumeister logos, used with permission of Speidel
 - Local control for the later brewing steps: confirm rest end, malt pipe removed, lid,
   hop addition, brew complete, whirlpool and "Prost"; start the boil; pause, resume and

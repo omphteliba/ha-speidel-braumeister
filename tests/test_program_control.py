@@ -262,9 +262,9 @@ async def test_select_recipe_uses_live_count_and_rechecks_before_dispatch(bridge
             try:
                 bridge.options['control_enabled'] = True
 
-                async def poll(n, slot):
+                async def poll(n, slot, state='2015'):
                     response = await device.post('/braumeister/connect',
-                        data=body('2015', slot=str(slot), count=str(n)), headers=DEVICE_HEADERS)
+                        data=body(state, slot=str(slot), count=str(n)), headers=DEVICE_HEADERS)
                     return await response.read()
 
                 async def queue():
@@ -275,7 +275,8 @@ async def test_select_recipe_uses_live_count_and_rechecks_before_dispatch(bridge
                 await poll(count, count - 1)
                 assert (await queue()).status == 202
                 assert await poll(count, count - 1) == b'Start\r\n$k=4\r\nOK\r\nDone\r\n'
-                bridge.local_command = None
+                assert await poll(count, count - 1, state='2030') == ack
+                assert bridge.local_command['result'] == 'confirmed'
                 await poll(count, 0)
                 assert (await queue()).status == 202
                 assert await poll(1 if count != 1 else 2, 0) == ack

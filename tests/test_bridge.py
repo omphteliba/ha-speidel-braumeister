@@ -79,8 +79,9 @@ async def test_dns_forwards_other_names(bridge_module):
     assert protocol.transport.sent[0][0] == b"\x12\x34upstream-answer"
 
 
-async def make_bridge(bridge_module, cloud_url, passthrough_url=""):
-    options = {**bridge_module.DEFAULTS, "cloud_url": cloud_url, "passthrough_url": passthrough_url, "state_file": ""}
+async def make_bridge(bridge_module, cloud_url, passthrough_url="", **overrides):
+    options = {**bridge_module.DEFAULTS, "cloud_url": cloud_url, "passthrough_url": passthrough_url,
+               "state_file": "", **overrides}
     bridge = bridge_module.Bridge(options)
     await bridge.start_session()
     port80, api = bridge_module.build_apps(bridge)
