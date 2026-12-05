@@ -38,3 +38,12 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements_test_ha.txt
       - run: pytest tests_ha -v
+
+  kit-display:
+    name: Upgrade Kit browser controls
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install --prefix tests_frontend --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+      - run: tests_frontend/node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests_frontend/kit_display.cjs

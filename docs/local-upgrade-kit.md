@@ -11,3 +11,16 @@ Home Assistant reads the current display image and kettle temperature directly f
 The kit's device page lists its display image and kettle temperature. Add either entity to a dashboard. The default polling interval is 10 seconds.
 
 The temperature sensor reads the digits in the display header. On a physical kit running firmware **2.0.4-rc.0**, the display and the Home Assistant sensor both showed **21.4 °C** in **Settings** and on the **Start menu**. Regression tests use temperature cells captured from the kit at **21.4, 21.5, 21.6, and 23.4 °C**. If the digits are too ambiguous to read, the sensor reports **unknown**.
+
+## Add the live dashboard card
+
+1. In Home Assistant's dashboard resources, add `/speidel_braumeister/upgrade-kit-display.js?v=1` as a **JavaScript module**. The resource is served by Home Assistant.
+2. Under the kit's device page, copy the entity ID of its **Display** image. Add a **Manual** card to your dashboard and replace the example entity ID with yours.
+
+```yaml
+type: custom:speidel-kit-display
+entity: image.example_kit_display
+title: Braumeister touchscreen
+```
+
+Click, tap, drag, or scroll directly on the live image. A locked controller shows its own unlock slider. Enable remote control on the kit (**Bedienen erlauben** in German) to send input. A user with read-only entity access can view the display. **Pause** releases the dashboard's live view. When the last viewer leaves, Home Assistant releases the shared device session.

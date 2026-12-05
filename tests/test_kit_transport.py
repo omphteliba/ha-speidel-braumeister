@@ -18,6 +18,7 @@ class FixtureKit(KitClient):
         self._operation_lock = asyncio.Lock()
         self._password = "test"
         self._owns_session = False
+        self._display_sessions = 0
         self._session = Mock()
         self._session.close = AsyncMock()
         self.owner = None
