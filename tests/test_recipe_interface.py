@@ -91,12 +91,12 @@ async def test_final_ack_does_not_hide_unsafe_state(upload_api):
 def test_stale_readback_not_accepted_and_mismatch(bridge_module):
     bridge = bridge_module.Bridge({**bridge_module.DEFAULTS, 'state_file': ''})
     line = bridge_module.recipe_line(0, WEIZEN)
-    bridge.recipe_job = {'job_id': 'job', 'device_id': DEVICE, 'result': 'confirmed',
-                         'steps': [b'$d=A', ('$rz=' + line).encode()], 'step': 2,
-                         'confirmed_at': time.time() + 100}
+    job = {'job_id': 'job', 'device_id': DEVICE, 'result': 'confirmed',
+           'steps': [b'$d=A', ('$rz=' + line).encode()], 'step': 2, 'confirmed_at': time.time() + 100}
+    bridge.uploads_by_device[DEVICE] = job
     message = f'rz=header;{DEVICE};timestamp;\r\n{line};signature\r\n'.encode()
     bridge.record('/', message, '127.0.0.1')
-    assert bridge.recipe_job_status(bridge.recipe_job)['content_verification'] == 'not_available'
-    bridge.recipe_job['confirmed_at'] = 0
+    assert bridge.recipe_job_status(job)['content_verification'] == 'not_available'
+    job['confirmed_at'] = 0
     bridge.record('/', message.replace(b'Weizen', b'Other'), '127.0.0.1')
-    assert bridge.recipe_job_status(bridge.recipe_job)['content_verification'] == 'mismatch'
+    assert bridge.recipe_job_status(job)['content_verification'] == 'mismatch'
