@@ -189,6 +189,20 @@
     }
   },
   "services": {
+    "add_kit_recipe": {
+      "name": "Add one recipe to the Upgrade Kit",
+      "description": "Create a recipe with a new ID and verify the saved recipe and the existing recipe list.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Upgrade Kit",
+          "description": "Select the local configuration entry for the target controller."
+        },
+        "recipe": {
+          "name": "Recipe",
+          "description": "One recipe to add. The controller assigns its ID."
+        }
+      }
+    },
     "upload_recipes": {
       "name": "Upload recipes",
       "description": "Replaces all recipes on the Braumeister through the Braumeister Bridge app (option recipe_write_enabled). The device must show the main menu with pump and heater off. Use the same format as the recipes attribute of the Device Recipes sensor.",

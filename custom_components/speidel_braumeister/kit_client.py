@@ -6,7 +6,9 @@ import json
 import logging
 import ssl
 from contextlib import asynccontextmanager
+from copy import deepcopy
 from urllib.parse import urlsplit
+from uuid import UUID
 
 import aiohttp
 
@@ -69,6 +71,35 @@ def frame_mime(frame):
     if frame.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image/png"
     raise KitError("Unsupported controller image format.")
+
+
+def _uuid(value):
+    try:
+        return str(UUID(value))
+    except (ValueError, TypeError, AttributeError) as err:
+        raise KitError("The controller returned an invalid recipe ID.") from err
+
+
+def _same_fields(expected, actual):
+    """Ignore server-assigned row IDs and metadata, retain all requested values."""
+    if isinstance(expected, dict):
+        return isinstance(actual, dict) and all(
+            k in actual and _same_fields(v, actual[k]) for k, v in expected.items() if k != "id"
+        )
+    if isinstance(expected, list):
+        return isinstance(actual, list) and len(expected) == len(actual) and all(
+            _same_fields(a, b) for a, b in zip(expected, actual)
+        )
+    return expected == actual
+
+
+def _contains_identity(value):
+    if isinstance(value, list):
+        return any(_contains_identity(item) for item in value)
+    if isinstance(value, dict):
+        return any(key in {"uuid", "revision", "readOnly"} or key == "id" and item not in ("", None)
+                   or _contains_identity(item) for key, item in value.items())
+    return False
 
 
 class KitClient:
@@ -168,6 +199,68 @@ class KitClient:
             return result
         except (ValueError, UnicodeError) as err:
             raise KitError("Invalid JSON response from the controller.") from err
+
+    async def _recipes(self):
+        items = {}
+        offset = 0
+        while True:
+            page = await self._json("/recipes", {"offset": offset})
+            if not isinstance(page.get("items"), list):
+                raise KitError("The recipe list is incomplete.")
+            for row in page["items"]:
+                if not isinstance(row, dict):
+                    raise KitError("Invalid entry in the recipe list.")
+                uid = _uuid(row.get("uuid"))
+                if not isinstance(row.get("name"), str):
+                    raise KitError("A recipe name is missing from the list.")
+                if uid in items:
+                    raise KitError("The recipe list changed during pagination.")
+                items[uid] = (row["name"], row.get("style"), row.get("date"), row.get("revision"))
+            following = page.get("next")
+            if following == -1:
+                return items
+            if type(following) is not int or following <= offset or not page["items"]:
+                raise KitError("Incomplete pagination in the recipe list.")
+            offset = following
+
+    async def add_recipe(self, recipe):
+        """Only POST a server-issued, unused draft. Never edit or retry a save."""
+        fields = {"name", "style", "notes", "brew", "fermentation", "maturation", "additions"}
+        if (set(recipe) != fields or _contains_identity(recipe) or not isinstance(recipe.get("name"), str)
+                or not recipe["name"].strip()):
+            raise KitError("Invalid recipe for a new controller entry.")
+        async with self._operation():
+            if (await self._status()).get("control") is not True:
+                raise KitError("Enable remote control on the controller to add a recipe.")
+            before = await self._recipes()
+            if any(row[0].strip().casefold() == recipe["name"].strip().casefold() for row in before.values()):
+                return {"result": "already_exists", "name": recipe["name"]}
+            draft = await self._json("/recipes/new")
+            uid = _uuid(draft.get("uuid"))
+            if (uid in before or draft.get("revision") != "" or draft.get("readOnly") is not False
+                    or draft.get("brewing") is not True):
+                raise KitError("The controller did not return an unused recipe draft.")
+            draft.update(deepcopy(recipe))
+            receipt = {"uuid": uid, "name": recipe["name"], "before": len(before)}
+            try:
+                code, _, _ = await self._request("POST", "/recipes/save", body=draft)
+                if 400 <= code < 500:
+                    return {**receipt, "result": "rejected", "http_status": code}
+            except KitError:
+                # The device may have committed the POST before the connection failed.
+                pass
+            try:
+                after = await self._recipes()
+                if uid in after:
+                    stored = await self._json("/recipes/item", {"uuid": uid})
+                    if (_uuid(stored.get("uuid")) == uid and stored.get("revision")
+                            and _same_fields(recipe, stored)
+                            and len(after) == len(before) + 1
+                            and all(after.get(key) == row for key, row in before.items())):
+                        return {**receipt, "result": "confirmed", "after": len(after)}
+            except KitError:
+                pass
+            return {**receipt, "result": "outcome_unknown"}
 
     async def status(self):
         async with self._operation():

@@ -21,7 +21,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import BRIDGE_RECIPES_URL, DOMAIN
-from .kit_client import KIT_MODE
+from .kit_client import KIT_MODE, KitBusyError, KitError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -128,6 +128,23 @@ async def _recipe_request(hass: HomeAssistant, call: ServiceCall, operation: str
 
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register the integration's actions (once, not per config entry)."""
+
+    async def add_kit_recipe(call):
+        entry = hass.config_entries.async_get_entry(call.data[ATTR_CONFIG_ENTRY])
+        if (entry is None or entry.domain != DOMAIN or entry.data.get("transport") != KIT_MODE
+                or entry.state is not ConfigEntryState.LOADED):
+            raise ServiceValidationError("Select a loaded local touchscreen Upgrade Kit entry.")
+        try:
+            return await entry.runtime_data.client.add_recipe(call.data["recipe"])
+        except KitBusyError:
+            return {"result": "rejected", "name": call.data["recipe"]["name"],
+                    "http_status": 409, "reason": "session_busy"}
+        except KitError as err:
+            raise HomeAssistantError(str(err)) from err
+
+    hass.services.async_register(DOMAIN, "add_kit_recipe", add_kit_recipe, schema=vol.Schema({
+        vol.Required(ATTR_CONFIG_ENTRY): cv.string, vol.Required("recipe"): dict,
+    }), supports_response=SupportsResponse.ONLY)
 
     async def handle(call: ServiceCall) -> ServiceResponse:
         return await _upload_recipes(hass, call)

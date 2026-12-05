@@ -164,6 +164,10 @@ Nothing is changed on the Braumeister or in your My Speidel account. If you use 
 
 ## Actions
 
+### Add one recipe to the touchscreen Upgrade Kit
+
+Use the local action to add a new recipe and verify the saved contents. [Recipe format and outcomes](docs/upgrade-kit-recipes.md).
+
 ### Upload recipes (`speidel_braumeister.upload_recipes`)
 
 Replaces **all** recipes on the Braumeister with the list you pass, without My Speidel. It needs the [Braumeister Bridge](#local-mode-braumeister-bridge-optional) with the app option `recipe_write_enabled` turned on (off by default), and the Braumeister must show the main menu with pump and heater off.
