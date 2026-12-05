@@ -3,11 +3,12 @@
     "step": {
       "user": {
         "title": "Speidel Braumeister Einrichtung",
-        "description": "Für lokalen Betrieb wird die installierte und eingerichtete Braumeister Bridge-App benötigt. Aktivieren Sie „Nur lokale Bridge“ und lassen Sie die Zugangsdaten leer. Für Cloud-Betrieb geben Sie Ihre MySpeidel-Zugangsdaten ein.",
+        "description": "Für die Touchscreen-Steuerung „Lokales Touchscreen-Upgrade-Kit“ wählen. Für die WLAN-Bridge „Nur lokale Bridge“ wählen. MySpeidel-Zugangsdaten werden für Cloudbetrieb verwendet.",
         "data": {
           "username": "Benutzername",
           "password": "Passwort",
-          "local_only": "Nur lokale Bridge (ohne Cloud)"
+          "local_only": "Nur lokale Bridge (ohne Cloud)",
+          "upgrade_kit": "Lokales Touchscreen-Upgrade-Kit"
         }
       },
       "machine": {
@@ -36,6 +37,25 @@
           "name": "Name",
           "machine_uuid": "Geräte-ID / vorhandene Machine UUID"
         }
+      },
+      "kit_address": {
+        "title": "Braumeister Upgrade-Kit",
+        "description": "HTTPS-Adresse aus der lokalen Geräteanzeige eingeben.",
+        "data": {
+          "address": "Lokale HTTPS-Adresse",
+          "name": "Name"
+        }
+      },
+      "kit_certificate": {
+        "title": "Gerätezertifikat bestätigen",
+        "description": "Das Zertifikat für {address} hat sich geändert.\n\nBisheriger SHA-256-Fingerabdruck\n{previous}\n\nAktueller SHA-256-Fingerabdruck\n{candidate}\n\nMit Weiter verwendest du das aktuelle Zertifikat für die Anmeldung. Home Assistant speichert es nach erfolgreicher Anmeldung."
+      },
+      "kit_login": {
+        "title": "Lokale Geräteanmeldung",
+        "description": "Gerät {address}. Vergleiche den SHA-256-Fingerabdruck mit dem Zertifikat deiner lokalen Geräteoberfläche. HA bindet die Anmeldung an dieses Zertifikat.\n\n{fingerprint}",
+        "data": {
+          "password": "Lokales Gerätekennwort"
+        }
       }
     },
     "error": {
@@ -43,7 +63,10 @@
       "cannot_connect": "Verbindung fehlgeschlagen. Im lokalen Modus prüfen Sie, ob die Braumeister Bridge-App läuft; im Cloud-Modus die Verbindung zu MySpeidel.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten",
       "no_local_devices": "Die Bridge kennt noch kein Gerät. Braumeister einschalten, DNS-Weiterleitung prüfen und erneut versuchen.",
-      "unknown_local_device": "Diese Geräte-ID ist der Bridge nicht bekannt. Prüfen Sie die ID und die Verbindung vom Braumeister zur Bridge."
+      "unknown_local_device": "Diese Geräte-ID ist der Bridge nicht bekannt. Prüfen Sie die ID und die Verbindung vom Braumeister zur Bridge.",
+      "kit_connect": "Das Kit ist unter dieser Adresse mit seinem bestätigten Zertifikat nicht erreichbar.",
+      "kit_auth": "Lokales Gerätekennwort prüfen.",
+      "kit_busy": "Die lokale Weboberfläche ist bereits angemeldet. In diesem Browser „Abmelden“ wählen und die Anmeldung in HA erneut bestätigen."
     },
     "abort": {
       "already_configured": "Diese Braumeister ist bereits konfiguriert",
@@ -59,6 +82,12 @@
           "local_only": "Nur lokale Bridge (ohne Cloud)"
         },
         "description": "Im lokalen Modus wird die Bridge alle 5 Sekunden abgefragt, unabhängig vom Cloud-Intervall. Zusätzlich in der Bridge-App forward_to_cloud: false setzen."
+      },
+      "kit_options": {
+        "title": "Upgrade-Kit",
+        "data": {
+          "scan_interval": "Anzeigeintervall in Sekunden"
+        }
       }
     },
     "error": {

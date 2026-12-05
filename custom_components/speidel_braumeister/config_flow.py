@@ -12,6 +12,11 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from .kit_client import (
+    KIT_MODE, KitAuthError, KitBusyError, KitCertificateError, KitClient, KitError,
+    certificate_fingerprint, origin_for,
+)
 
 from .api import SpeidelApiError, SpeidelAuthError, SpeidelBraumeisterAPI, SpeidelConnectionError
 from .const import (
@@ -49,6 +54,7 @@ async def async_bridge_devices(hass: HomeAssistant) -> list[str]:
 # Schema for authentication
 STEP_AUTH_DATA_SCHEMA = vol.Schema(
     {
+        vol.Optional(KIT_MODE, default=False): bool,
         vol.Optional(CONF_LOCAL_ONLY, default=False): bool,
         vol.Optional(CONF_USERNAME): str,
         vol.Optional(CONF_PASSWORD): str,
@@ -90,6 +96,7 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._username: Optional[str] = None
         self._password: Optional[str] = None
         self._auth_info: Optional[dict] = None
+        self._kit_candidate: str | None = None
 
     async def async_step_user(
         self, user_input: Optional[dict[str, Any]] = None
@@ -98,6 +105,8 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
+            if user_input.get(KIT_MODE):
+                return await self.async_step_kit_address()
             if user_input.get(CONF_LOCAL_ONLY):
                 return await self.async_step_local()
             username = user_input.get(CONF_USERNAME, "")
@@ -126,6 +135,75 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=STEP_AUTH_DATA_SCHEMA,
             errors=errors,
+        )
+
+    async def async_step_kit_address(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                self._kit_origin = origin_for(user_input["address"])
+                self._kit_name = user_input["name"]
+                if f"kit:{self._kit_origin}" in self._async_current_ids():
+                    return self.async_abort(reason="already_configured")
+                self._kit_pin = await certificate_fingerprint(self._kit_origin)
+                return await self.async_step_kit_login()
+            except (ValueError, OSError, TimeoutError):
+                errors["base"] = "kit_connect"
+        return self.async_show_form(step_id="kit_address", errors=errors, data_schema=vol.Schema({
+            vol.Required("name", default=(user_input or {}).get("name", "Braumeister Upgrade-Kit")): str,
+            vol.Required("address", default=(user_input or {}).get("address", "https://speidel-braumeister.local:8443")): str,
+        }))
+
+    async def async_step_kit_login(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            client = KitClient(self._kit_origin, self._kit_pin, user_input[CONF_PASSWORD])
+            try:
+                await client.status()
+            except KitAuthError:
+                errors["base"] = "kit_auth"
+            except KitBusyError:
+                errors["base"] = "kit_busy"
+            except KitCertificateError:
+                return await self.async_step_kit_certificate()
+            except KitError:
+                errors["base"] = "kit_connect"
+            else:
+                data = {"transport": KIT_MODE, "address": self._kit_origin, "certificate_sha256": self._kit_pin,
+                        CONF_MACHINE_UUID: f"kit:{self._kit_origin}", CONF_LOCAL_ONLY: True,
+                        CONF_PASSWORD: user_input[CONF_PASSWORD]}
+                if self.source == "reauth":
+                    return self.async_update_reload_and_abort(self._get_reauth_entry(), data_updates=data)
+                # Claim the device only after sign-in. A closed password form may
+                # otherwise keep a subsequent setup from reaching this step.
+                await self.async_set_unique_id(data[CONF_MACHINE_UUID])
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(title=self._kit_name, data=data)
+            finally:
+                await client.close()
+        return self.async_show_form(step_id="kit_login", errors=errors, description_placeholders={
+            "address": self._kit_origin, "fingerprint": self._kit_pin,
+        }, data_schema=vol.Schema({vol.Required(CONF_PASSWORD): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD))}))
+
+    async def async_step_kit_certificate(self, user_input=None):
+        """Show a replacement certificate before accepting a password for it."""
+        if user_input is not None and self._kit_candidate is not None:
+            self._kit_pin = self._kit_candidate
+            return await self.async_step_kit_login()
+
+        errors = {}
+        try:
+            self._kit_candidate = await certificate_fingerprint(self._kit_origin)
+        except (OSError, TimeoutError):
+            self._kit_candidate = None
+            errors["base"] = "kit_connect"
+        if self._kit_candidate == self._kit_pin:
+            return await self.async_step_kit_login()
+        return self.async_show_form(
+            step_id="kit_certificate", data_schema=vol.Schema({}), errors=errors,
+            description_placeholders={"address": self._kit_origin, "previous": self._kit_pin,
+                                      "candidate": self._kit_candidate or "—"},
         )
 
     async def async_step_local(self, user_input=None) -> FlowResult:
@@ -203,6 +281,9 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> FlowResult:
         """The stored password was rejected: ask for a new one."""
+        if entry_data.get("transport") == KIT_MODE:
+            self._kit_origin, self._kit_pin = entry_data["address"], entry_data["certificate_sha256"]
+            return await self.async_step_kit_certificate()
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
@@ -248,10 +329,20 @@ class SpeidelBraumeisterOptionsFlow(config_entries.OptionsFlow):
         """Initialize the options flow."""
         self._config_entry = config_entry
 
+    async def async_step_kit_options(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+        return self.async_show_form(step_id="kit_options", data_schema=vol.Schema({
+            vol.Required(CONF_SCAN_INTERVAL, default=self._config_entry.options.get(CONF_SCAN_INTERVAL, 10)):
+                vol.All(vol.Coerce(int), vol.Range(min=3, max=3600)),
+        }))
+
     async def async_step_init(
         self, user_input: Optional[dict[str, Any]] = None
     ) -> FlowResult:
         """Handle options flow initialization."""
+        if self._config_entry.data.get("transport") == KIT_MODE:
+            return await self.async_step_kit_options(user_input)
         errors = {}
         if user_input is not None:
             if not user_input.get(CONF_LOCAL_ONLY, self._config_entry.data.get(CONF_LOCAL_ONLY, False)) and not (

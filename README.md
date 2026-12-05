@@ -9,6 +9,10 @@ A Home Assistant integration for Speidel Braumeister brewing systems via the My 
 
 ## Features
 
+### Local touchscreen Upgrade Kit
+
+The touchscreen Upgrade Kit can provide a display image and temperature sensor over its local HTTPS interface. [Connect the Upgrade Kit](docs/local-upgrade-kit.md).
+
 ### Local-only Bridge mode
 
 Enable **Local Bridge only (no cloud)** in the integration options and set

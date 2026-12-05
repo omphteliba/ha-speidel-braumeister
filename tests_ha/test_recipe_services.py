@@ -17,7 +17,7 @@ from custom_components.speidel_braumeister.services import async_setup_services
 ])
 async def test_generic_actions(hass, action, data, response, method):
     async_setup_services(hass)
-    entry = SimpleNamespace(entry_id='entry', state=ConfigEntryState.LOADED,
+    entry = SimpleNamespace(entry_id='entry', data={}, state=ConfigEntryState.LOADED,
                             runtime_data=SimpleNamespace(_machine_uuid='BM.123'))
     reply = MagicMock(status=202 if method == 'POST' else 200, json=AsyncMock(return_value=response))
     session = MagicMock()
@@ -32,7 +32,7 @@ async def test_generic_actions(hass, action, data, response, method):
 
 async def test_unknown_job_is_not_success(hass):
     async_setup_services(hass)
-    entry = SimpleNamespace(entry_id='entry', state=ConfigEntryState.LOADED,
+    entry = SimpleNamespace(entry_id='entry', data={}, state=ConfigEntryState.LOADED,
                             runtime_data=SimpleNamespace(_machine_uuid='BM.123'))
     reply = MagicMock(status=404, text=AsyncMock(return_value='Unknown or expired upload job'))
     session = MagicMock()
@@ -51,7 +51,7 @@ async def test_unknown_job_is_not_success(hass):
 @pytest.mark.parametrize('failure', [TimeoutError, ClientError])
 async def test_transport_error_only_warns_about_upload_for_start(hass, action, data, failure):
     async_setup_services(hass)
-    entry = SimpleNamespace(entry_id='entry', state=ConfigEntryState.LOADED,
+    entry = SimpleNamespace(entry_id='entry', data={}, state=ConfigEntryState.LOADED,
                             runtime_data=SimpleNamespace(_machine_uuid='BM.123'))
     session = MagicMock()
     session.request.return_value.__aenter__.side_effect = failure('connection lost')
@@ -69,7 +69,7 @@ async def test_transport_error_only_warns_about_upload_for_start(hass, action, d
 
 async def test_start_bad_request_preserves_bridge_validation_message(hass):
     async_setup_services(hass)
-    entry = SimpleNamespace(entry_id='entry', state=ConfigEntryState.LOADED,
+    entry = SimpleNamespace(entry_id='entry', data={}, state=ConfigEntryState.LOADED,
                             runtime_data=SimpleNamespace(_machine_uuid='BM.123'))
     reply = MagicMock(status=400, text=AsyncMock(return_value='Recipe writes are disabled'))
     session = MagicMock()

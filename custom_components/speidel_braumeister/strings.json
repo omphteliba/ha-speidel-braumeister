@@ -3,11 +3,12 @@
     "step": {
       "user": {
         "title": "Speidel Braumeister Setup",
-        "description": "Local operation requires the installed and configured Braumeister Bridge app. Enable Local Bridge only and leave credentials empty. For cloud operation, enter your MySpeidel credentials.",
+        "description": "Choose Local touchscreen Upgrade-Kit for the touchscreen controller, Local Bridge only for a Wi-Fi bridge, or enter MySpeidel credentials for cloud access.",
         "data": {
           "username": "Username",
           "password": "Password",
-          "local_only": "Local Bridge only (no cloud)"
+          "local_only": "Local Bridge only (no cloud)",
+          "upgrade_kit": "Local touchscreen Upgrade-Kit"
         }
       },
       "machine": {
@@ -36,6 +37,25 @@
           "name": "Name",
           "machine_uuid": "Device ID / existing Machine UUID"
         }
+      },
+      "kit_address": {
+        "title": "Braumeister Upgrade-Kit",
+        "description": "Enter the HTTPS address shown on the controller.",
+        "data": {
+          "address": "Local HTTPS address",
+          "name": "Name"
+        }
+      },
+      "kit_certificate": {
+        "title": "Confirm the device certificate",
+        "description": "The certificate at {address} has changed.\n\nPrevious SHA-256\n{previous}\n\nCurrent SHA-256\n{candidate}\n\nContinue to sign in with the current certificate. Home Assistant saves it after a successful sign-in."
+      },
+      "kit_login": {
+        "title": "Local device sign-in",
+        "description": "Device {address}. Compare this SHA-256 fingerprint with the certificate of your local controller. HA pins the sign-in to this certificate.\n\n{fingerprint}",
+        "data": {
+          "password": "Local device password"
+        }
       }
     },
     "error": {
@@ -43,7 +63,10 @@
       "cannot_connect": "Cannot connect. In local mode, check that the Braumeister Bridge app is running; in cloud mode, check the connection to MySpeidel.",
       "unknown": "An unexpected error occurred",
       "no_local_devices": "The Bridge does not know any devices yet. Switch on the Braumeister, check DNS routing and retry.",
-      "unknown_local_device": "This device ID is not known to the Bridge. Check the ID and the connection from the Braumeister to the Bridge."
+      "unknown_local_device": "This device ID is not known to the Bridge. Check the ID and the connection from the Braumeister to the Bridge.",
+      "kit_connect": "Unable to reach the kit at this address with its pinned certificate.",
+      "kit_auth": "Check the local device password.",
+      "kit_busy": "Another local device session is active. Select Sign out in that browser, then try again."
     },
     "abort": {
       "already_configured": "This Braumeister is already configured",
@@ -59,6 +82,12 @@
           "local_only": "Local Bridge only (no cloud)"
         },
         "description": "Local mode polls the Bridge every 5 seconds, independently of the cloud interval. Also set forward_to_cloud: false in the Bridge app."
+      },
+      "kit_options": {
+        "title": "Upgrade-Kit",
+        "data": {
+          "scan_interval": "Display polling interval in seconds"
+        }
       }
     },
     "error": {

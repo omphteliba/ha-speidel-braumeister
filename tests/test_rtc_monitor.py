@@ -191,7 +191,7 @@ async def test_diagnostic_entities_registration_and_unknown_states():
         binaries = importlib.import_module('rtc_entities.binary_sensor')
         obj = SimpleNamespace(data={'rtc_offset': 30, 'rtc_warning': True})
         hass = SimpleNamespace()
-        entry = SimpleNamespace(entry_id='test', runtime_data=obj)
+        entry = SimpleNamespace(entry_id='test', data={}, runtime_data=obj)
         entities = []
         await sensors.async_setup_entry(hass, entry, entities.extend)
         await binaries.async_setup_entry(hass, entry, entities.extend)
