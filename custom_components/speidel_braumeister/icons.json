@@ -1,0 +1,36 @@
+{
+  "entity": {
+    "sensor": {
+      "rtc_offset": { "default": "mdi:clock-alert-outline" },
+      "connection_status": { "default": "mdi:connection" },
+      "payment_required": { "default": "mdi:credit-card-outline" },
+      "temperature": { "default": "mdi:thermometer" },
+      "target_temperature": { "default": "mdi:thermometer" },
+      "pump_status": {
+        "default": "mdi:pump",
+        "state": { "off": "mdi:pump-off" }
+      },
+      "heating_status": { "default": "mdi:heating-coil" },
+      "process_status": { "default": "mdi:information-outline" },
+      "current_phase": { "default": "mdi:format-list-bulleted-type" },
+      "elapsed_time": { "default": "mdi:timer-outline" },
+      "remaining_time": { "default": "mdi:timer-outline" },
+      "brew_name": { "default": "mdi:glass-mug-variant" },
+      "device_type": { "default": "mdi:kettle" },
+      "device_mode": { "default": "mdi:state-machine" },
+      "current_step": { "default": "mdi:format-list-checks" },
+      "progress": { "default": "mdi:percent" },
+      "last_online": { "default": "mdi:clock-outline" },
+      "device_recipes": { "default": "mdi:book-open-variant" }
+    },
+    "binary_sensor": {
+      "alarm": { "default": "mdi:alert-light" }
+    }
+  },
+  "services": {
+    "upload_recipes": { "service": "mdi:upload" },
+    "start_recipe_upload": { "service": "mdi:upload" },
+    "recipe_upload_readiness": { "service": "mdi:check-circle-outline" },
+    "recipe_upload_status": { "service": "mdi:progress-upload" }
+  }
+}

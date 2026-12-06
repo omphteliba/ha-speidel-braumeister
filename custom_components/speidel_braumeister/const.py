@@ -44,7 +44,6 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
     SensorEntityDescription(
         key="rtc_offset",
         translation_key="rtc_offset",
-        icon="mdi:clock-alert-outline",
         native_unit_of_measurement="min",
         state_class="measurement",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -52,21 +51,18 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
     SensorEntityDescription(
         key="connection_status",
         translation_key="connection_status",
-        icon="mdi:connection",
         device_class="enum",
         options=CONNECTION_STATES,
     ),
     SensorEntityDescription(
         key="payment_required",
         translation_key="payment_required",
-        icon="mdi:credit-card-outline",
         device_class="enum",
         options=PAYMENT_STATES,
     ),
     SensorEntityDescription(
         key="temperature",
         translation_key="temperature",
-        icon="mdi:thermometer",
         native_unit_of_measurement="°C",
         device_class="temperature",
         state_class="measurement",
@@ -74,7 +70,6 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
     SensorEntityDescription(
         key="target_temperature",
         translation_key="target_temperature",
-        icon="mdi:thermometer",
         native_unit_of_measurement="°C",
         device_class="temperature",
         state_class="measurement",
@@ -82,79 +77,66 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
     SensorEntityDescription(
         key="pump_status",
         translation_key="pump_status",
-        icon="mdi:pump",
         device_class="enum",
         options=ACTUATOR_STATES,
     ),
     SensorEntityDescription(
         key="heating_status",
         translation_key="heating_status",
-        icon="mdi:heating-coil",
         device_class="enum",
         options=ACTUATOR_STATES,
     ),
     SensorEntityDescription(
         key="process_status",
         translation_key="process_status",
-        icon="mdi:information-outline",
         device_class="enum",
         options=PROCESS_STATES,
     ),
     SensorEntityDescription(
         key="current_phase",
         translation_key="current_phase",
-        icon="mdi:format-list-bulleted-type",
     ),
     SensorEntityDescription(
         key="elapsed_time",
         translation_key="elapsed_time",
-        icon="mdi:timer-outline",
         native_unit_of_measurement="s",
         device_class="duration",
     ),
     SensorEntityDescription(
         key="remaining_time",
         translation_key="remaining_time",
-        icon="mdi:timer-outline",
         native_unit_of_measurement="min",
         device_class="duration",
     ),
     SensorEntityDescription(
         key="brew_name",
         translation_key="brew_name",
-        icon="mdi:glass-mug-variant",
     ),
     SensorEntityDescription(
         key="device_type",
         translation_key="device_type",
-        icon="mdi:kettle",
     ),
     SensorEntityDescription(
         key="device_mode",
         translation_key="device_mode",
-        icon="mdi:state-machine",
     ),
     SensorEntityDescription(
         key="current_step",
         translation_key="current_step",
-        icon="mdi:format-list-checks",
     ),
     SensorEntityDescription(
         key="progress",
         translation_key="progress",
-        icon="mdi:percent",
         native_unit_of_measurement="%",
         state_class="measurement",
     ),
     SensorEntityDescription(
         key="last_online",
         translation_key="last_online",
-        icon="mdi:clock-outline",
     ),
     SensorEntityDescription(
         key="device_recipes",
         translation_key="device_recipes",
-        icon="mdi:book-open-variant",
     ),
 )
 
@@ -176,7 +158,6 @@ BINARY_SENSOR_TYPES: Final[tuple[BinarySensorEntityDescription, ...]] = (
     BinarySensorEntityDescription(
         key="alarm",
         translation_key="alarm",
-        icon="mdi:alert-light",
     ),
 )
 

@@ -36,11 +36,6 @@ class SpeidelBraumeisterEntity(CoordinatorEntity[SpeidelBraumeisterDataCoordinat
         )
 
     @property
-    def icon(self) -> str:
-        """Return custom icon from brand directory."""
-        return f"/local/custom_components/{DOMAIN}/brand/icon.png"
-
-    @property
     def available(self) -> bool:
         """Return if entity is available."""
         return self.coordinator.last_update_success and self.coordinator.data is not None

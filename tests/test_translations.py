@@ -44,3 +44,23 @@ def test_actuator_states_translated(sensor, lang, on, off):
 def test_sensor_names_unique(lang):
     names = [s["name"] for s in load(lang)["entity"]["sensor"].values()]
     assert len(names) == len(set(names)), names
+
+
+def test_icons_cover_translated_entities_and_actions():
+    """icons.json holds the entity and action icons; every key must exist and every icon be an mdi: icon."""
+    icons = json.loads((COMPONENT / "icons.json").read_text(encoding="utf-8"))
+    entities = load("en")["entity"]
+    for platform, entries in icons["entity"].items():
+        assert set(entries) <= set(entities[platform]), platform
+    assert set(icons["entity"]["sensor"]) == set(entities["sensor"])
+    assert set(icons["services"]) == set(load("en")["services"])
+    found = [v for e in icons["entity"].values() for i in e.values() for v in [i["default"], *i.get("state", {}).values()]]
+    found += [s["service"] for s in icons["services"].values()]
+    assert all(v.startswith("mdi:") for v in found), found
+
+
+def test_entities_do_not_override_icons_in_code():
+    """Icons come from icons.json; a hard-coded icon in code would replace them."""
+    for path in COMPONENT.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        assert "def icon(" not in text and "icon=" not in text, path.name
