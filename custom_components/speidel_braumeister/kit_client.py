@@ -106,13 +106,13 @@ class KitClient:
         try:
             status, _, _ = await self._request("POST", "/logout", body={})
         except KitError:
-            _LOGGER.warning("Local Upgrade-Kit sign-out could not be confirmed")
+            _LOGGER.warning("Local sign-out from the touchscreen controller V2 could not be confirmed")
             return
         if status in (200, 204, 401):
             self._session.cookie_jar.clear()
             self._owns_session = False
         else:
-            _LOGGER.warning("Local Upgrade-Kit sign-out returned HTTP %d", status)
+            _LOGGER.warning("Local sign-out from the touchscreen controller V2 returned HTTP %d", status)
 
     async def _request(self, method, path, *, query=None, body=None, headers=None):
         request_headers = dict(headers or {})
