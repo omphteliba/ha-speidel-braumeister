@@ -21,6 +21,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import BRIDGE_RECIPES_URL, DOMAIN
+from .kit_client import KIT_MODE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,18 +38,21 @@ SCHEMA = vol.Schema({
 
 
 def _coordinator(hass: HomeAssistant, entry_id: str | None):
-    coordinators = {
-        entry.entry_id: entry.runtime_data
+    entries = {
+        entry.entry_id: entry
         for entry in hass.config_entries.async_entries(DOMAIN)
         if entry.state is ConfigEntryState.LOADED
     }
-    if entry_id:
-        if entry_id not in coordinators:
-            raise ServiceValidationError(f"No loaded Speidel Braumeister entry {entry_id}")
-        return coordinators[entry_id]
-    if len(coordinators) != 1:
-        raise ServiceValidationError("Choose the Braumeister (config_entry_id)")
-    return next(iter(coordinators.values()))
+    if not entry_id:
+        if len(entries) != 1:
+            raise ServiceValidationError("Choose the Braumeister (config_entry_id)")
+        entry_id = next(iter(entries))
+    if entry_id not in entries:
+        raise ServiceValidationError(f"No loaded Speidel Braumeister entry {entry_id}")
+    entry = entries[entry_id]
+    if entry.data.get("transport") == KIT_MODE:
+        raise ServiceValidationError("This action requires a classic Braumeister Bridge entry.")
+    return entry.runtime_data
 
 
 async def _upload_recipes(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:

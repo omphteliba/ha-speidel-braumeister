@@ -4,3 +4,4 @@ CLAUDE.md
 captures/
 __pycache__/
 *.pyc
+tests_frontend/node_modules/

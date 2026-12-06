@@ -24,6 +24,8 @@ from .coordinator import SpeidelBraumeisterDataCoordinator
 from .web_auth import SpeidelWebAuth
 from .request_policy import PollingError, RequestPolicy
 from .services import async_setup_services
+from .kit_client import KIT_MODE
+from .kit_remote import async_setup_display
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,12 +39,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the Speidel Braumeister integration."""
     hass.data.setdefault(DOMAIN, {})
     async_setup_services(hass)
+    await async_setup_display(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Speidel Braumeister from a config entry."""
     _LOGGER.info("Setting up Speidel Braumeister integration")
+    if entry.data.get("transport") == KIT_MODE:
+        from .kit_coordinator import setup_kit
+        await setup_kit(hass, entry)
+        entry.async_on_unload(entry.add_update_listener(async_update_options))
+        return True
 
     local_only = entry.options.get(CONF_LOCAL_ONLY, entry.data.get(CONF_LOCAL_ONLY, False))
     machine_uuid = entry.data[CONF_MACHINE_UUID]
@@ -152,6 +160,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
+    if entry.data.get("transport") == KIT_MODE:
+        if await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR, Platform.IMAGE]):
+            await entry.runtime_data.display.close()
+            await entry.runtime_data.client.close()
+            return True
+        return False
     coordinator: SpeidelBraumeisterDataCoordinator = entry.runtime_data
 
     # Close web auth
