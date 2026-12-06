@@ -150,7 +150,7 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except (ValueError, OSError, TimeoutError):
                 errors["base"] = "kit_connect"
         return self.async_show_form(step_id="kit_address", errors=errors, data_schema=vol.Schema({
-            vol.Required("name", default=(user_input or {}).get("name", "Braumeister Upgrade-Kit")): str,
+            vol.Required("name", default=(user_input or {}).get("name", "Braumeister V2")): str,
             vol.Required("address", default=(user_input or {}).get("address", "https://speidel-braumeister.local:8443")): str,
         }))
 

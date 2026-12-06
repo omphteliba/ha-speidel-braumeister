@@ -1,4 +1,4 @@
-// Run from the repository root with the three commands in the "Upgrade Kit browser controls" CI job.
+// Run from the repository root with the three commands in the "Touchscreen controller V2 browser controls" CI job.
 // PLAYWRIGHT_CHROMIUM_EXECUTABLE selects an existing local Chromium installation.
 const assert = require("node:assert/strict");
 const path = require("node:path");
@@ -36,7 +36,7 @@ async function main() {
     });
     await page.getByText("Control enabled").waitFor();
     await page.waitForFunction(() => document.querySelector("speidel-kit-display").shadowRoot.querySelector("img").naturalWidth === 800);
-    const target = page.getByRole("group", { name: "Braumeister touchscreen" });
+    const target = page.getByRole("group", { name: "Braumeister touchscreen controller V2" });
     const b = await target.boundingBox();
     const x = b.x + b.width / 4, y = b.y + b.height / 4;
     await page.mouse.click(x, y);
@@ -70,6 +70,7 @@ async function main() {
       card.hass = { connection: card.connection, language: "de" };
     });
     await page.getByText("Bedienbar").waitFor();
+    await page.getByRole("img", { name: "Livebild der Touchscreen-Steuerung V2" }).waitFor();
     await page.getByRole("button", { name: "Livebild pausieren" }).waitFor();
     await page.evaluate(() => document.querySelector("speidel-kit-display").remove());
     await page.waitForFunction(() => fixture.detached === 2);

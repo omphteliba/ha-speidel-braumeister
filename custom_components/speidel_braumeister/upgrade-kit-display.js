@@ -5,11 +5,11 @@ const germanLabels = {
   "Resume": "Fortsetzen",
   "Pause live display": "Livebild pausieren",
   "Resume live display": "Livebild fortsetzen",
-  "Braumeister touchscreen": "Touchdisplay des Braumeisters",
-  "Upgrade Kit live display": "Live-Display des Upgrade-Kits",
+  "Braumeister touchscreen controller V2": "Braumeister mit Touchscreen-Steuerung V2",
+  "Live display of the touchscreen controller V2": "Livebild der Touchscreen-Steuerung V2",
   "Home Assistant disconnected": "HA-Verbindung unterbrochen",
   "Could not load the image": "Bild konnte nicht geladen werden",
-  "Select the Upgrade Kit display entity (image.…).": "Bitte die Display-Entität des Upgrade-Kits wählen (image.…).",
+  "Select the display entity for the touchscreen controller V2 (image.…).": "Bitte die Display-Entität der Touchscreen-Steuerung V2 wählen (image.…).",
   "Connecting…": "Verbinde …",
   "Display unavailable": "Display nicht erreichbar",
   "Paused": "Pausiert",
@@ -40,8 +40,8 @@ class SpeidelKitDisplay extends HTMLElement {
         img:not([src]) { visibility:hidden }
       </style>
       <ha-card><header><h2></h2><output role="status"></output><button type="button" aria-label="Pause live display">Pause</button></header>
-        <div class="screen" role="group" aria-label="Braumeister touchscreen">
-          <img alt="Upgrade Kit live display" draggable="false">
+        <div class="screen" role="group" aria-label="Braumeister touchscreen controller V2">
+          <img alt="Live display of the touchscreen controller V2" draggable="false">
         </div></ha-card>`;
     this.surface = root.querySelector(".screen");
     this.image = root.querySelector("img");
@@ -84,8 +84,8 @@ class SpeidelKitDisplay extends HTMLElement {
     this.heading.textContent = this.cardTitle || this.text("Live display");
     this.pauseButton.textContent = this.text(this.paused ? "Resume" : "Pause");
     this.pauseButton.setAttribute("aria-label", this.text(this.paused ? "Resume live display" : "Pause live display"));
-    this.surface.setAttribute("aria-label", this.text("Braumeister touchscreen"));
-    this.image.alt = this.text("Upgrade Kit live display");
+    this.surface.setAttribute("aria-label", this.text("Braumeister touchscreen controller V2"));
+    this.image.alt = this.text("Live display of the touchscreen controller V2");
     if (this.statusMessage) this.status.textContent = this.text(this.statusMessage);
   }
 
@@ -96,7 +96,7 @@ class SpeidelKitDisplay extends HTMLElement {
 
   setConfig(config) {
     if (!/^image\.[a-z0-9_]+$/.test(config.entity || "")) {
-      throw new Error(this.text("Select the Upgrade Kit display entity (image.…)."));
+      throw new Error(this.text("Select the display entity for the touchscreen controller V2 (image.…)."));
     }
     if (this.entity !== config.entity) this.stop();
     this.entity = config.entity;

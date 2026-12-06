@@ -6,6 +6,7 @@ import pytest
 from PIL import Image
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.speidel_braumeister import config_flow, kit_coordinator
@@ -39,6 +40,10 @@ async def test_local_kit_flow_entity_and_service_guards(hass):
         step = await flow.async_configure(step["flow_id"], {"password":"test"})
         await hass.async_block_till_done()
         entry = step["result"]
+        device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, "kit:https://kit.local:8443")})
+        assert device is not None
+        assert device.name == "Testkit"
+        assert device.model == "Braumeister with touchscreen controller V2 (also sold as an upgrade set)"
         rows = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
         assert {row.domain for row in rows} == {"sensor", "image"}
         temperature = next(row for row in rows if row.domain == "sensor")

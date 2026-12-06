@@ -40,7 +40,7 @@ jobs:
       - run: pytest tests_ha -v
 
   kit-display:
-    name: Upgrade Kit browser controls
+    name: Touchscreen controller V2 browser controls
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -27,7 +27,7 @@ class KitCoordinator(DataUpdateCoordinator):
             identifiers={(DOMAIN, self.machine_uuid)},
             name=entry.title,
             manufacturer="Speidel",
-            model="Braumeister Upgrade Kit",
+            model="Braumeister with touchscreen controller V2 (also sold as an upgrade set)",
             configuration_url=entry.data["address"],
         )
         self._etag = None

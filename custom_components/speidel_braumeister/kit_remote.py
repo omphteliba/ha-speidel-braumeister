@@ -155,7 +155,7 @@ def _display_for(hass, connection, msg, permission):
         if (entry and entry.state is ConfigEntryState.LOADED and entry.data.get("transport") == KIT_MODE
                 and entity.unique_id == f"{entry.data['machine_uuid']}_display"):
             return entry.runtime_data.display
-    connection.send_error(msg["id"], "not_found", "The Upgrade Kit display is unavailable.")
+    connection.send_error(msg["id"], "not_found", "The display of the touchscreen controller V2 is unavailable.")
     return None
 
 
