@@ -1,3 +1,15 @@
+add_kit_recipe:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: speidel_braumeister
+    recipe:
+      required: true
+      selector:
+        object: {}
+
 upload_recipes:
   fields:
     recipes:
