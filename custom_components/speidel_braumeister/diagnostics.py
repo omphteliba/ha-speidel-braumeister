@@ -21,6 +21,7 @@ TO_REDACT = {
     "token", "access_token", "session", "session_value", "user_id", "userId",
     "account_id", "accountId", "recipe_account_id", "device_uuid", "machine_uuid",
     "machineUuid", "machine_id", "uuid", "id", "serial", "signature", "remote",
+    "address", "certificate_sha256",
     "device_name", "name_by_user", "bm_stat", "alarm_bm_stat", "rz",
 }
 

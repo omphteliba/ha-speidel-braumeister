@@ -9,6 +9,10 @@ Eine Home Assistant Integration für Speidel Braumeister Brauanlagen über die M
 
 ## Funktionen
 
+### Braumeister mit Touchscreen-Steuerung V2
+
+Home Assistant liest Display und Kesseltemperatur direkt über HTTPS. Getestet wurde Speidels Nachrüstsatz „Update Set - Steuerung BM20“. [Touchscreen-Steuerung V2 einrichten (Englisch)](docs/local-upgrade-kit.md).
+
 ### Nur lokale Bridge (ohne Cloud)
 
 In den Integrationsoptionen **Nur lokale Bridge (ohne Cloud)** aktivieren und

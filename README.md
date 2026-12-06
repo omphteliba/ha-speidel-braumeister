@@ -9,6 +9,10 @@ A Home Assistant integration for Speidel Braumeister brewing systems via the My 
 
 ## Features
 
+### Braumeister with touchscreen controller V2
+
+Home Assistant reads the display and kettle temperature directly over HTTPS. This was tested on the BM20 retrofit sold by Speidel as an upgrade set. [Connect the touchscreen controller V2](docs/local-upgrade-kit.md).
+
 ### Local-only Bridge mode
 
 Enable **Local Bridge only (no cloud)** in the integration options and set
