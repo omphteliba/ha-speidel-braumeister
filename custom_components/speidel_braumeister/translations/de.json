@@ -3,12 +3,12 @@
     "step": {
       "user": {
         "title": "Speidel Braumeister Einrichtung",
-        "description": "Für die Touchscreen-Steuerung „Lokales Touchscreen-Upgrade-Kit“ wählen. Für die WLAN-Bridge „Nur lokale Bridge“ wählen. MySpeidel-Zugangsdaten werden für Cloudbetrieb verwendet.",
+        "description": "Für den direkten lokalen Zugriff die Touchscreen-Steuerung V2 wählen. Für das klassische WLAN-Modul „Nur lokale Bridge“ wählen. Für den Cloud-Zugriff die MySpeidel-Zugangsdaten eingeben.",
         "data": {
           "username": "Benutzername",
           "password": "Passwort",
           "local_only": "Nur lokale Bridge (ohne Cloud)",
-          "upgrade_kit": "Lokales Touchscreen-Upgrade-Kit"
+          "upgrade_kit": "Braumeister mit Touchscreen-Steuerung V2 (auch als Nachrüstsatz erhältlich)"
         }
       },
       "machine": {
@@ -39,7 +39,7 @@
         }
       },
       "kit_address": {
-        "title": "Braumeister Upgrade-Kit",
+        "title": "Braumeister mit Touchscreen-Steuerung V2",
         "description": "HTTPS-Adresse aus der lokalen Geräteanzeige eingeben.",
         "data": {
           "address": "Lokale HTTPS-Adresse",
@@ -64,7 +64,7 @@
       "unknown": "Ein unerwarteter Fehler ist aufgetreten",
       "no_local_devices": "Die Bridge kennt noch kein Gerät. Braumeister einschalten, DNS-Weiterleitung prüfen und erneut versuchen.",
       "unknown_local_device": "Diese Geräte-ID ist der Bridge nicht bekannt. Prüfen Sie die ID und die Verbindung vom Braumeister zur Bridge.",
-      "kit_connect": "Das Kit ist unter dieser Adresse mit seinem bestätigten Zertifikat nicht erreichbar.",
+      "kit_connect": "Die Steuerung ist unter dieser Adresse mit ihrem bestätigten Zertifikat nicht erreichbar.",
       "kit_auth": "Lokales Gerätekennwort prüfen.",
       "kit_busy": "Die lokale Weboberfläche ist bereits angemeldet. In diesem Browser „Abmelden“ wählen und die Anmeldung in HA erneut bestätigen."
     },
@@ -84,7 +84,7 @@
         "description": "Im lokalen Modus wird die Bridge alle 5 Sekunden abgefragt, unabhängig vom Cloud-Intervall. Zusätzlich in der Bridge-App forward_to_cloud: false setzen."
       },
       "kit_options": {
-        "title": "Upgrade-Kit",
+        "title": "Touchscreen-Steuerung V2",
         "data": {
           "scan_interval": "Anzeigeintervall in Sekunden"
         }
@@ -190,16 +190,16 @@
   },
   "services": {
     "add_kit_recipe": {
-      "name": "Ein Rezept auf dem Upgrade-Kit anlegen",
+      "name": "Ein Rezept auf der Touchscreen-Steuerung V2 anlegen",
       "description": "Legt ein Rezept mit einer neuen ID an und prüft das gespeicherte Rezept sowie die vorhandene Rezeptliste.",
       "fields": {
         "config_entry_id": {
-          "name": "Upgrade-Kit",
+          "name": "Touchscreen-Steuerung V2",
           "description": "Wähle den lokalen Konfigurationseintrag des Zielgeräts."
         },
         "recipe": {
           "name": "Rezept",
-          "description": "Ein einzelnes Rezept zum Hinzufügen. Das Kit vergibt die Rezept-ID."
+          "description": "Ein einzelnes Rezept zum Hinzufügen. Die Steuerung vergibt die Rezept-ID."
         }
       }
     },

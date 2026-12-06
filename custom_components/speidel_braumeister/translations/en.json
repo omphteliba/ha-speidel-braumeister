@@ -3,12 +3,12 @@
     "step": {
       "user": {
         "title": "Speidel Braumeister Setup",
-        "description": "Choose Local touchscreen Upgrade-Kit for the touchscreen controller, Local Bridge only for a Wi-Fi bridge, or enter MySpeidel credentials for cloud access.",
+        "description": "Choose the touchscreen controller V2 for direct local access, Local Bridge only for the classic Wi-Fi module, or enter your MySpeidel credentials for cloud access.",
         "data": {
           "username": "Username",
           "password": "Password",
           "local_only": "Local Bridge only (no cloud)",
-          "upgrade_kit": "Local touchscreen Upgrade-Kit"
+          "upgrade_kit": "Braumeister with touchscreen controller V2 (also sold as an upgrade set)"
         }
       },
       "machine": {
@@ -39,7 +39,7 @@
         }
       },
       "kit_address": {
-        "title": "Braumeister Upgrade-Kit",
+        "title": "Braumeister with touchscreen controller V2",
         "description": "Enter the HTTPS address shown on the controller.",
         "data": {
           "address": "Local HTTPS address",
@@ -64,7 +64,7 @@
       "unknown": "An unexpected error occurred",
       "no_local_devices": "The Bridge does not know any devices yet. Switch on the Braumeister, check DNS routing and retry.",
       "unknown_local_device": "This device ID is not known to the Bridge. Check the ID and the connection from the Braumeister to the Bridge.",
-      "kit_connect": "Unable to reach the kit at this address with its pinned certificate.",
+      "kit_connect": "Unable to reach the controller at this address with its pinned certificate.",
       "kit_auth": "Check the local device password.",
       "kit_busy": "Another local device session is active. Select Sign out in that browser, then try again."
     },
@@ -84,7 +84,7 @@
         "description": "Local mode polls the Bridge every 5 seconds, independently of the cloud interval. Also set forward_to_cloud: false in the Bridge app."
       },
       "kit_options": {
-        "title": "Upgrade-Kit",
+        "title": "Touchscreen controller V2",
         "data": {
           "scan_interval": "Display polling interval in seconds"
         }
@@ -190,11 +190,11 @@
   },
   "services": {
     "add_kit_recipe": {
-      "name": "Add one recipe to the Upgrade Kit",
+      "name": "Add one recipe to the touchscreen controller V2",
       "description": "Create a recipe with a new ID and verify the saved recipe and the existing recipe list.",
       "fields": {
         "config_entry_id": {
-          "name": "Upgrade Kit",
+          "name": "Touchscreen controller V2",
           "description": "Select the local configuration entry for the target controller."
         },
         "recipe": {

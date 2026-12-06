@@ -133,7 +133,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entry = hass.config_entries.async_get_entry(call.data[ATTR_CONFIG_ENTRY])
         if (entry is None or entry.domain != DOMAIN or entry.data.get("transport") != KIT_MODE
                 or entry.state is not ConfigEntryState.LOADED):
-            raise ServiceValidationError("Select a loaded local touchscreen Upgrade Kit entry.")
+            raise ServiceValidationError("Select a loaded local entry for the touchscreen controller V2.")
         try:
             return await entry.runtime_data.client.add_recipe(call.data["recipe"])
         except KitBusyError:
