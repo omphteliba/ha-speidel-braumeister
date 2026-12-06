@@ -8,7 +8,7 @@
           "username": "Benutzername",
           "password": "Passwort",
           "local_only": "Nur lokale Bridge (ohne Cloud)",
-          "upgrade_kit": "Braumeister mit Touchscreen-Steuerung V2 (auch als Nachrüstsatz erhältlich)"
+          "upgrade_kit": "Braumeister mit Touchscreen-Steuerung V2 (auch als Update Set erhältlich)"
         }
       },
       "machine": {
