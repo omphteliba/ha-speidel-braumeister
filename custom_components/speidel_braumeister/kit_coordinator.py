@@ -10,6 +10,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .kit_client import KitAuthError, KitBusyError, KitCertificateError, KitClient, KitError
 from .kit_display import read_temperature
+from .kit_remote import KitDisplay
 
 
 class KitCoordinator(DataUpdateCoordinator):
@@ -20,6 +21,7 @@ class KitCoordinator(DataUpdateCoordinator):
         super().__init__(hass, logging.getLogger(__name__), name=entry.title, config_entry=entry,
                          update_interval=timedelta(seconds=entry.options.get("scan_interval", 10)))
         self.client = client
+        self.display = KitDisplay(hass, client)
         self.machine_uuid = entry.data["machine_uuid"]
         self.device_info = DeviceInfo(
             identifiers={(DOMAIN, self.machine_uuid)},

@@ -81,6 +81,7 @@ class KitClient:
         self._session = aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar(unsafe=True),
                                               timeout=aiohttp.ClientTimeout(total=8))
         self._operation_lock = asyncio.Lock()
+        self._display_sessions = 0
         self._owns_session = False
 
     async def close(self):
@@ -98,7 +99,21 @@ class KitClient:
             try:
                 yield
             finally:
-                await self._release_session()
+                if not self._display_sessions:
+                    await self._release_session()
+
+    @asynccontextmanager
+    async def display_session(self):
+        """Keep one device login available to all readers while the display is open."""
+        async with self._operation_lock:
+            self._display_sessions += 1
+        try:
+            yield
+        finally:
+            async with self._operation_lock:
+                self._display_sessions -= 1
+                if not self._display_sessions:
+                    await self._release_session()
 
     async def _release_session(self):
         if not self._owns_session:
@@ -180,10 +195,29 @@ class KitClient:
         return result
 
     async def frame(self, etag):
-        """Read the display, returning no image when the ETag still matches."""
+        data, tag, _ = await self.display_frame(etag)
+        return data, tag
+
+    async def display_frame(self, etag):
         async with self._operation():
-            headers = {"If-None-Match": etag} if etag else {}
-            status, data, response_headers = await self._get("/frame", headers=headers)
+            status, data, headers = await self._get("/frame", headers={"If-None-Match": etag} if etag else {})
+            control = headers.get("X-Speidel-Control") == "1"
             if status == 304:
-                return None, etag
-            return data, response_headers.get("ETag")
+                return None, etag, control
+            return data, headers.get("ETag"), control
+
+    async def display_input(self, event, deadline):
+        """Send an input event once, to the same signed-in session as the live frame."""
+        async with self._operation_lock:
+            if not self._display_sessions or not self._owns_session:
+                raise KitError("The local display session has ended.")
+            if deadline is not None and asyncio.get_running_loop().time() > deadline:
+                raise KitError("The input event expired.")
+            code, _, _ = await self._request("POST", "/input", body=event)
+            if code == 403:
+                raise KitError("Remote control is disabled on the controller.")
+            if code == 401:
+                self._owns_session = False
+                self._session.cookie_jar.clear()
+            if not 200 <= code < 300:
+                raise KitError(f"The controller did not acknowledge the input (HTTP {code}).")

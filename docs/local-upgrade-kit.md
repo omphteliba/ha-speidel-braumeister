@@ -17,3 +17,16 @@ MySpeidel Plus connection and DNS behavior have not been tested on this controll
 ## Temperature source
 
 Two authenticated `GET /status` responses from the tested BM20 contained exactly four fields (`control`, `expiresIn`, `height`, and `width`). The sensor reads the temperature digits from the header of the 800 × 480 image returned by `/frame`. On the physical controller, the display and the Home Assistant sensor both showed **21.4 °C** in **Settings** and on the **Start menu**. Regression tests use display samples at **21.4, 21.5, 21.6, and 23.4 °C**. If the digits are too ambiguous to read, the sensor reports **unknown**.
+
+## Add the live dashboard card
+
+1. In Home Assistant's dashboard resources, add `/speidel_braumeister/upgrade-kit-display.js?v=1` as a **JavaScript module**. The resource is served by Home Assistant.
+2. On the controller's device page, copy the entity ID of its **Display** image. Add a **Manual** card to your dashboard and replace the example entity ID with yours.
+
+```yaml
+type: custom:speidel-kit-display
+entity: image.braumeister_v2_display
+title: Braumeister V2
+```
+
+Click, tap, drag, or scroll directly on the live image. A locked controller shows its own unlock slider. Enable remote control on the controller (**Bedienen erlauben** in German) to send input. A user with read-only entity access can view the display. **Pause** releases the dashboard's live view. When the last viewer leaves, Home Assistant releases the shared device session.
