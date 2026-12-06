@@ -9,6 +9,10 @@ A Home Assistant integration for Speidel Braumeister brewing systems via the My 
 
 ## Features
 
+### Braumeister with touchscreen controller V2
+
+Home Assistant reads the display and kettle temperature directly over HTTPS. This was tested on the BM20 retrofit sold by Speidel as an upgrade set. [Connect the touchscreen controller V2](docs/local-upgrade-kit.md).
+
 ### Local-only Bridge mode
 
 Enable **Local Bridge only (no cloud)** in the integration options and set
@@ -159,6 +163,10 @@ If you change your My Speidel password, Home Assistant asks you under **Settings
 Nothing is changed on the Braumeister or in your My Speidel account. If you use the Braumeister Bridge, uninstall the app under **Settings** > **Apps** and set the DNS server in the Braumeister's WiFi settings back to automatic.
 
 ## Actions
+
+### Add one recipe to the touchscreen controller V2
+
+Use the local action to add a new recipe and verify the saved contents. [Recipe format and outcomes](docs/upgrade-kit-recipes.md).
 
 ### Upload recipes (`speidel_braumeister.upload_recipes`)
 

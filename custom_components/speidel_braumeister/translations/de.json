@@ -3,11 +3,12 @@
     "step": {
       "user": {
         "title": "Speidel Braumeister Einrichtung",
-        "description": "Für lokalen Betrieb wird die installierte und eingerichtete Braumeister Bridge-App benötigt. Aktivieren Sie „Nur lokale Bridge“ und lassen Sie die Zugangsdaten leer. Für Cloud-Betrieb geben Sie Ihre MySpeidel-Zugangsdaten ein.",
+        "description": "Für den direkten lokalen Zugriff die Touchscreen-Steuerung V2 wählen. Für das klassische WLAN-Modul „Nur lokale Bridge“ wählen. Für den Cloud-Zugriff die MySpeidel-Zugangsdaten eingeben.",
         "data": {
           "username": "Benutzername",
           "password": "Passwort",
-          "local_only": "Nur lokale Bridge (ohne Cloud)"
+          "local_only": "Nur lokale Bridge (ohne Cloud)",
+          "upgrade_kit": "Braumeister mit Touchscreen-Steuerung V2 (auch als Nachrüstsatz erhältlich)"
         }
       },
       "machine": {
@@ -36,6 +37,25 @@
           "name": "Name",
           "machine_uuid": "Geräte-ID / vorhandene Machine UUID"
         }
+      },
+      "kit_address": {
+        "title": "Braumeister mit Touchscreen-Steuerung V2",
+        "description": "HTTPS-Adresse aus der lokalen Geräteanzeige eingeben.",
+        "data": {
+          "address": "Lokale HTTPS-Adresse",
+          "name": "Name"
+        }
+      },
+      "kit_certificate": {
+        "title": "Gerätezertifikat bestätigen",
+        "description": "Das Zertifikat für {address} hat sich geändert.\n\nBisheriger SHA-256-Fingerabdruck\n{previous}\n\nAktueller SHA-256-Fingerabdruck\n{candidate}\n\nMit Weiter verwendest du das aktuelle Zertifikat für die Anmeldung. Home Assistant speichert es nach erfolgreicher Anmeldung."
+      },
+      "kit_login": {
+        "title": "Lokale Geräteanmeldung",
+        "description": "Gerät {address}. Vergleiche den SHA-256-Fingerabdruck mit dem Zertifikat deiner lokalen Geräteoberfläche. HA bindet die Anmeldung an dieses Zertifikat.\n\n{fingerprint}",
+        "data": {
+          "password": "Lokales Gerätekennwort"
+        }
       }
     },
     "error": {
@@ -43,7 +63,10 @@
       "cannot_connect": "Verbindung fehlgeschlagen. Im lokalen Modus prüfen Sie, ob die Braumeister Bridge-App läuft; im Cloud-Modus die Verbindung zu MySpeidel.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten",
       "no_local_devices": "Die Bridge kennt noch kein Gerät. Braumeister einschalten, DNS-Weiterleitung prüfen und erneut versuchen.",
-      "unknown_local_device": "Diese Geräte-ID ist der Bridge nicht bekannt. Prüfen Sie die ID und die Verbindung vom Braumeister zur Bridge."
+      "unknown_local_device": "Diese Geräte-ID ist der Bridge nicht bekannt. Prüfen Sie die ID und die Verbindung vom Braumeister zur Bridge.",
+      "kit_connect": "Die Steuerung ist unter dieser Adresse mit ihrem bestätigten Zertifikat nicht erreichbar.",
+      "kit_auth": "Lokales Gerätekennwort prüfen.",
+      "kit_busy": "Die lokale Weboberfläche ist bereits angemeldet. In diesem Browser „Abmelden“ wählen und die Anmeldung in HA erneut bestätigen."
     },
     "abort": {
       "already_configured": "Diese Braumeister ist bereits konfiguriert",
@@ -59,6 +82,12 @@
           "local_only": "Nur lokale Bridge (ohne Cloud)"
         },
         "description": "Im lokalen Modus wird die Bridge alle 5 Sekunden abgefragt, unabhängig vom Cloud-Intervall. Zusätzlich in der Bridge-App forward_to_cloud: false setzen."
+      },
+      "kit_options": {
+        "title": "Touchscreen-Steuerung V2",
+        "data": {
+          "scan_interval": "Anzeigeintervall in Sekunden"
+        }
       }
     },
     "error": {
@@ -160,6 +189,20 @@
     }
   },
   "services": {
+    "add_kit_recipe": {
+      "name": "Ein Rezept auf der Touchscreen-Steuerung V2 anlegen",
+      "description": "Legt ein Rezept mit einer neuen ID an und prüft das gespeicherte Rezept sowie die vorhandene Rezeptliste.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Touchscreen-Steuerung V2",
+          "description": "Wähle den lokalen Konfigurationseintrag des Zielgeräts."
+        },
+        "recipe": {
+          "name": "Rezept",
+          "description": "Ein einzelnes Rezept zum Hinzufügen. Die Steuerung vergibt die Rezept-ID."
+        }
+      }
+    },
     "upload_recipes": {
       "name": "Rezepte hochladen",
       "description": "Ersetzt alle Rezepte im Braumeister über die Braumeister-Bridge-App (Option recipe_write_enabled). Das Gerät muss das Hauptmenü zeigen, Pumpe und Heizung aus. Gleiches Format wie das Attribut recipes des Sensors „Rezepte auf dem Gerät“.",
