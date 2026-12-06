@@ -31,6 +31,7 @@
     "upload_recipes": { "service": "mdi:upload" },
     "start_recipe_upload": { "service": "mdi:upload" },
     "recipe_upload_readiness": { "service": "mdi:check-circle-outline" },
-    "recipe_upload_status": { "service": "mdi:progress-upload" }
+    "recipe_upload_status": { "service": "mdi:progress-upload" },
+    "add_kit_recipe": { "service": "mdi:book-plus-outline" }
   }
 }

@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DEVICE_PROTOCOL.md`: boil editor (temperature and time) and the later program confirmations (thanks to DanielP-1337, #31)
 - *Current step* sensor: display attributes (device clock, pump/heater flags, rest timer, button labels, indicator, start-delay countdown) for display cards (thanks to DanielP-1337, #33)
 - Braumeister Bridge: optional local control for mash-in (acknowledge mash temperature, confirm malt added), starting a program (water filled, delayed start, start now, cancel) and the manual-mode temperature editor (0–103 °C, only with pump and heater off). Off by default; everything that starts the program needs `program_control_enabled` and `allow_remote_heating` (thanks to DanielP-1337, #34)
+- Braumeister with touchscreen controller V2 (also sold by Speidel as an upgrade set, "Update Set – Steuerung BM20"): new setup option that connects directly to the controller's local HTTPS interface with its password and a pinned certificate, no cloud. Provides a kettle temperature sensor (read from the display header, unknown when not certain) and a display image entity (thanks to DanielP-1337, #39)
+- Touchscreen controller V2: live dashboard card `custom:speidel-kit-display` showing the controller's display; touch input only when allowed on the controller and in Home Assistant (thanks to DanielP-1337, #40)
+- Touchscreen controller V2: action **Add one recipe to the touchscreen controller V2** (`speidel_braumeister.add_kit_recipe`) adds one recipe without replacing the existing ones and verifies the result (thanks to DanielP-1337, #41)
+- Tested so far only on a 20 L Braumeister retrofitted with the upgrade set, firmware 2.0.4-rc.0; Braumeisters with a factory-installed V2 controller are not yet confirmed
 
 ### Changed
 - Integration icon and logo: the Speidel and Braumeister logos, used with permission of Speidel Tank- und Behälterbau GmbH (replaces the brew kettle icon)
