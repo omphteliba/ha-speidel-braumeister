@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-07
+
 ### Added
 - Reconfigure (⋮ > Reconfigure): change the MySpeidel login, or add one to a local-only entry; give a touchscreen controller V2 a new address with certificate and password check, keeping device and entities (quality scale Gold: reconfiguration flow)
 - Braumeister Bridge: optional local control for the later brewing steps (confirm rest end, malt pipe removed, lid, hop addition, brew complete, whirlpool and "Prost"; start the boil; pause, resume and abort while heating to boil). Off by default; starting the boil and resuming need `program_control_enabled` and `allow_remote_heating` (thanks to DanielP-1337, #32)
