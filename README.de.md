@@ -211,6 +211,13 @@ Benötigt werden diese Dashboard-Karten aus dem Marktplatz (oder HACS): **Mushro
 2. Öffnen, ⋮ → Dashboard bearbeiten → ⋮ → Rohkonfigurationseditor, und die Datei einfügen.
 3. Die Datei nutzt die Entitäts-IDs einer englischen Installation mit dem Gerätenamen „Braumeister“ (z. B. `sensor.braumeister_temperature`). Heißen Ihre anders – deutsche Namen wie `sensor.braumeister_temperatur` oder ein Zusatz `_2` bei mehreren Geräten –, ersetzen Sie sie; die Liste steht am Anfang der Datei.
 
+## Anwendungsfälle
+
+- Eine Push-Nachricht, wenn der Braumeister auf Sie wartet (Malz, Rastende, Deckel, Hopfen, Sud fertig), siehe die [Alarm-Automation](#alarme).
+- Temperatur und Zieltemperatur eines Suds im Dashboard oder Verlauf verfolgen.
+- Die Rezeptliste des Geräts in Home Assistant behalten, bearbeiten und mit **Rezepte hochladen** zurückschreiben.
+- Beim Kochen einen Lüfter oder ein Licht schalten, anhand von *Prozessstatus* und *Aktuelle Phase*.
+
 ## Lokaler Modus: Braumeister Bridge (optional)
 
 Der Braumeister schickt seinen Status etwa jede Sekunde per unverschlüsseltem HTTP an die My-Speidel-Cloud. Die App **Braumeister Bridge** empfängt diese Daten direkt in Home Assistant und reicht sie an My Speidel weiter – App und Weboberfläche funktionieren also weiter:
@@ -278,9 +285,18 @@ Sie benötigen ein **My Speidel-Konto** mit Ihrem registrierten Braumeister. Die
 
 ### Geräteanforderungen
 
-- Bekannt funktionierend: Braumeister 20 L mit WLAN-Modul und Braumeister 20 L PLUS, beide mit Firmware V1.1.27. Bekannt noch nicht funktionierend: Braumeister PLUS 50 L mit Firmware 1.8.3 (#7). Andere Modelle und Firmware-Versionen sind ungetestet. Bitte melden Sie, was bei Ihrem Gerät funktioniert. Funktioniert es nicht? Siehe [Hilfe für neuere Braumeister-Modelle](docs/NEW_DEVICES.md) (Englisch): Ein Diagnose-Download genügt uns für den Anfang.
+| Gerät | Firmware | Status |
+|---|---|---|
+| Braumeister 20 L mit WLAN-Modul | V1.1.27 | Funktioniert: MySpeidel-Cloud und Braumeister Bridge |
+| Braumeister 20 L PLUS | V1.1.27 | Funktioniert: MySpeidel-Cloud und Braumeister Bridge |
+| Braumeister 20 L mit Touchscreen-Steuerung V2 (Speidels „Update Set – Steuerung BM20“) | 2.0.4-rc.0 | Funktioniert lokal: Temperatur, Displaybild, Live-Karte, Rezepte hinzufügen |
+| Braumeister PLUS 50 L | 1.8.3 | Funktioniert noch nicht (#7) |
+| Braumeister mit ab Werk eingebauter Touchscreen-Steuerung V2 | – | Ungetestet |
+
+Andere Modelle und Firmware-Versionen sind ungetestet. Bitte melden Sie, was bei Ihrem Gerät funktioniert. Funktioniert es nicht? Siehe [Hilfe für neuere Braumeister-Modelle](docs/NEW_DEVICES.md) (Englisch): Ein Diagnose-Download genügt uns für den Anfang.
+
 - Gerät mit Ihrem lokalen WLAN-Netzwerk verbunden
-- Gerät beim My Speidel Cloud-Dienst registriert
+- Für den Cloud-Modus: Gerät bei My Speidel registriert
 
 ## Funktionsweise
 
@@ -292,6 +308,12 @@ Die Integration verwendet mehrere Datenquellen für maximale Zuverlässigkeit:
 2. **XHR-Polling** - Gleiche Methode wie vom My Speidel Web Interface verwendet
 3. **Device Info JSON** - Zusätzliche Metadaten (Gerätetyp, Modus, Schritt, Fortschritt)
 4. **Cloud API v1.0 Zeitreihen (Fallback)** - Nur lesend: Prozess-, Phasen-, Sensor- und Aktordaten, vermutlich nur für neuere Braumeister-Modelle (erfordert möglicherweise ein Abonnement). Die Zuordnung ist eine begründete Annahme, bis Besitzer solcher Geräte sie bestätigen, siehe [Hilfe für neuere Braumeister-Modelle](docs/NEW_DEVICES.md) (Englisch)
+
+### Wie die Daten aktualisiert werden
+
+- **MySpeidel-Cloud:** standardmäßig alle 30 Sekunden abgefragt (10–3600 s, Option *Konfigurieren*). Nach HTTP-429- oder 5xx-Fehlern pausieren die Anfragen an MySpeidel 30 Sekunden bis 5 Minuten oder so lange, wie MySpeidel es verlangt ([Details, Englisch](docs/http-backoff.md)).
+- **Braumeister Bridge:** Der Braumeister sendet seinen Status etwa einmal pro Sekunde; die Integration liest ihn im rein lokalen Modus alle 5 Sekunden von der Bridge, sonst bei jeder Cloud-Abfrage.
+- **Touchscreen-Steuerung V2:** Das Displaybild wird standardmäßig alle 10 Sekunden gelesen (3–3600 s); die Temperatur wird daraus abgelesen.
 
 ### XHR-Polling
 
@@ -310,6 +332,16 @@ Die Integration gleicht automatisch auf Ihrem Braumeister-Gerät gespeicherte Re
 2. **Partieller Treffer** - Geräte-Rezeptname ist im Konto-Rezeptnamen enthalten (z. B. "Low Rider Pale" passt zu "Low Rider Pale Ale")
 
 Dies ermöglicht es Ihnen, die Konto-Rezept-ID, das Erstellungsdatum und den Stil für das aktuell gebraute Rezept zu sehen.
+
+## Bekannte Einschränkungen
+
+- Der Braumeister meldet keine Restzeit; *Verbleibende Zeit* ist geschätzt, und die *Verstrichene Phasenzeit* ist nur während zeitgesteuerter Phasen bekannt.
+- Ohne Braumeister Bridge können kurze Alarme wie Hopfengaben zwischen zwei Cloud-Abfragen verpasst werden.
+- Die Braumeister Bridge braucht im Braumeister Home Assistant als DNS-Server und läuft nur unter Home Assistant OS oder Supervised.
+- Rezeptnamen werden auf 14 Zeichen gekürzt; Kochtemperaturen gehen bis 103 °C, das Maximum des Braumeisters.
+- Touchscreen-Steuerung V2: Die lokale Schnittstelle liefert weder Temperatur noch Schritt oder Timer. Die Temperatur wird daher aus dem Displaybild gelesen und ist unbekannt, wenn sie sich nicht sicher lesen lässt. Die Steuerung erlaubt nur eine lokale Sitzung gleichzeitig, und mit eingeschaltetem lokalem Fernzugriff ist MySpeidel bei Firmware 2.0.4-rc.0 aus.
+- Die Integration stellt die Geräteuhr nicht; *RTC prüfen* warnt nur.
+- Neuere Modelle mit Firmware 1.8.x werden noch nicht unterstützt, siehe [Geräteanforderungen](#geräteanforderungen).
 
 ## Fehlerbehebung
 

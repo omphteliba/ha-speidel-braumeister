@@ -1,4 +1,4 @@
-# Speidel Braumeister Home Assistant Integration for Firmware V1.1.27 Sep 12 2018
+# Speidel Braumeister Home Assistant Integration
 
 [![hacs][hacs-badge]][hacs]
 [![GitHub Release][release-badge]][release]
@@ -222,6 +222,13 @@ It needs these dashboard cards from the Marketplace (or HACS): **Mushroom**, **A
 2. Open it, ⋮ → Edit dashboard → ⋮ → Raw configuration editor, and paste the file.
 3. The file uses the entity IDs of an English installation with the device named "Braumeister" (e.g. `sensor.braumeister_temperature`). If yours differ – German entity names, or a `_2` suffix with several devices – replace them; the list is at the top of the file.
 
+## Use Cases
+
+- Get a push message when the Braumeister waits for you (malt, rest end, lid, hops, brew finished), see the [alarm automation](#alarms).
+- Follow temperature and target temperature of a brew in a dashboard or the history.
+- Keep the recipe list of the device in Home Assistant, edit it and write it back with **Upload recipes**.
+- Switch a fan or light when the boil starts, using *Process Status* and *Current Phase*.
+
 ## Local Mode: Braumeister Bridge (optional)
 
 The Braumeister sends its status to the My Speidel cloud about once per second over plain HTTP. The **Braumeister Bridge** app receives this traffic directly in Home Assistant and forwards it to My Speidel, so the app and web interface keep working:
@@ -289,9 +296,18 @@ You need a **My Speidel account** with your Braumeister registered. The integrat
 
 ### Device Requirements
 
-- Known to work: Braumeister 20 L with WiFi module and Braumeister 20 L PLUS, both with firmware V1.1.27. Known not to work yet: Braumeister PLUS 50 L with firmware 1.8.3 (#7). Other models and firmware versions are untested. Please report what works for yours. Does it not work? See [Helping with newer Braumeister models](docs/NEW_DEVICES.md): a diagnostics download is all we need to start.
+| Device | Firmware | Status |
+|---|---|---|
+| Braumeister 20 L with WiFi module | V1.1.27 | Works: MySpeidel cloud and Braumeister Bridge |
+| Braumeister 20 L PLUS | V1.1.27 | Works: MySpeidel cloud and Braumeister Bridge |
+| Braumeister 20 L with touchscreen controller V2 (Speidel's "Update Set – Steuerung BM20") | 2.0.4-rc.0 | Works locally: temperature, display image, live card, adding recipes |
+| Braumeister PLUS 50 L | 1.8.3 | Does not work yet (#7) |
+| Braumeister with factory-installed touchscreen controller V2 | – | Untested |
+
+Other models and firmware versions are untested. Please report what works for yours. Does it not work? See [Helping with newer Braumeister models](docs/NEW_DEVICES.md): a diagnostics download is all we need to start.
+
 - Device connected to your local WiFi network
-- Device registered with My Speidel cloud service
+- For cloud mode: device registered with My Speidel
 
 ## How It Works
 
@@ -303,6 +319,12 @@ The integration uses multiple data sources for maximum reliability:
 2. **XHR Polling** - Same method used by the My Speidel web interface
 3. **Device Info JSON** - Additional metadata (device type, mode, step, progress)
 4. **Cloud API v1.0 timeseries (fallback)** - Read-only process, phase, sensor and actor data, most likely only for newer Braumeister models (may require a subscription). The mapping is a best guess until owners of such devices confirm it, see [Helping with newer Braumeister models](docs/NEW_DEVICES.md)
+
+### How Data Is Updated
+
+- **MySpeidel cloud:** polled every 30 seconds by default (10–3600 s, option *Configure*). After HTTP 429 or 5xx errors, requests to MySpeidel pause for 30 seconds up to 5 minutes, or as long as MySpeidel asks ([details](docs/http-backoff.md)).
+- **Braumeister Bridge:** the Braumeister sends its status about once per second; the integration reads it from the Bridge every 5 seconds in local-only mode and on every cloud poll otherwise.
+- **Touchscreen controller V2:** the display image is read every 10 seconds by default (3–3600 s); the temperature is read from it.
 
 ### XHR Polling
 
@@ -322,6 +344,16 @@ The integration automatically matches recipes stored on your Braumeister device 
 
 This allows you to see the account recipe ID, creation date, and style for the currently brewing recipe.
 
+
+## Known Limitations
+
+- The Braumeister does not report the remaining time; *Remaining Time* is estimated, and *Elapsed Step Time* is only known during timed steps.
+- Without the Braumeister Bridge, short alarms such as hop additions can be missed between cloud polls.
+- The Braumeister Bridge needs the Braumeister's DNS server pointed at Home Assistant and only runs on Home Assistant OS or supervised installations.
+- Recipe names are cut to 14 characters; boil temperatures go up to 103 °C, the maximum the Braumeister accepts.
+- Touchscreen controller V2: the local interface reports no temperature, step or timers, so the temperature is read from the display image and is unknown when it cannot be read reliably. The controller allows one local session at a time, and enabling local remote access turns off MySpeidel on firmware 2.0.4-rc.0.
+- The integration does not set the device clock; *Check RTC* only warns.
+- Newer models with firmware 1.8.x are not supported yet, see [Supported devices](#device-requirements).
 
 ## Troubleshooting
 
