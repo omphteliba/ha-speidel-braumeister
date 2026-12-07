@@ -255,5 +255,52 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "choose_braumeister": {
+      "message": "Es ist mehr als ein Braumeister mit klassischem WLAN-Modul eingerichtet. Wähle einen unter config_entry_id."
+    },
+    "entry_not_loaded": {
+      "message": "Kein geladener Speidel-Braumeister-Eintrag {entry_id}."
+    },
+    "bridge_entry_required": {
+      "message": "Diese Aktion braucht einen Braumeister mit klassischem WLAN-Modul und der Braumeister Bridge, nicht die Touchscreen-Steuerung V2."
+    },
+    "bridge_rejected": {
+      "message": "Die Braumeister Bridge hat die Rezepte abgelehnt: {detail}"
+    },
+    "bridge_error": {
+      "message": "Fehler der Braumeister Bridge: {detail} (HTTP {status})"
+    },
+    "bridge_unreachable": {
+      "message": "Die Braumeister Bridge ist nicht erreichbar: {error}"
+    },
+    "upload_status_unavailable": {
+      "message": "Der Upload-Status ist nicht verfügbar (HTTP {status})."
+    },
+    "upload_incomplete": {
+      "message": "Rezept-Upload {result}: {written} von {recipes} Rezepten geschrieben. Auf dem Braumeister sind jetzt eventuell nur diese; bitte erneut hochladen."
+    },
+    "upload_start_uncertain": {
+      "message": "Die Anfrage an die Braumeister Bridge ist fehlgeschlagen; der Upload wurde eventuell trotzdem angenommen. Vor einem neuen Versuch den Upload-Status prüfen."
+    },
+    "job_other_device": {
+      "message": "Dieser Upload-Auftrag gehört zu einem anderen Braumeister."
+    },
+    "kit_entry_required": {
+      "message": "Wähle einen geladenen lokalen Eintrag für die Touchscreen-Steuerung V2."
+    },
+    "kit_error": {
+      "message": "Touchscreen-Steuerung V2: {error}"
+    },
+    "kit_auth_failed": {
+      "message": "Die Touchscreen-Steuerung V2 hat die Anmeldung abgelehnt oder zeigt ein anderes Zertifikat: {error}"
+    },
+    "cloud_paused": {
+      "message": "MySpeidel ist nicht erreichbar oder Anfragen sind pausiert: {error}"
+    },
+    "auth_failed": {
+      "message": "MySpeidel hat die Anmeldung abgelehnt: {error}"
+    }
   }
 }

@@ -21,8 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Integration icon and logo: the Speidel and Braumeister logos, used with permission of Speidel Tank- und Behälterbau GmbH (replaces the brew kettle icon)
 - Attributes that change with every update while brewing (display clock and timers, remaining time, start-delay countdown) are no longer stored in the recorder history
 - Recipe upload: boil temperature up to 103 °C (was 105 °C), the maximum the Braumeister accepts (#34)
+- Error messages of the actions and of setup or connection problems come from the translations, so they are shown in German too (quality scale Gold: exception translations)
 
 ### Fixed
+- Recipe actions: with one classic Braumeister and one touchscreen controller V2, `config_entry_id` is no longer required; only classic entries count when choosing the Braumeister
 - Entity icons: the temperature, brew name, alarm, connection warning and RTC warning entities had a file path that does not exist as their icon instead of a Material Design icon; the icons now come from `icons.json` (Home Assistant's icon translations), problem sensors use Home Assistant's own icons, and the pump sensor shows a pump-off icon when the pump is off. The recipe actions have icons too
 
 ## [3.3.0] - 2026-11-18

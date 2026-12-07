@@ -85,10 +85,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             else:
                 _LOGGER.info("No subscription found - using XHR polling for real-time data")
         except PollingError as err:
-            raise ConfigEntryNotReady(str(err)) from err
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN, translation_key="cloud_paused", translation_placeholders={"error": str(err)}
+            ) from err
         except SpeidelAuthError as err:
             # Home Assistant asks the user for the new password (reauthentication flow)
-            raise ConfigEntryAuthFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="auth_failed", translation_placeholders={"error": str(err)}
+            ) from err
         except Exception as err:
             _LOGGER.error("Failed to authenticate with cloud API: %s", err)
             return False
@@ -99,7 +103,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             web_login_success = await web_auth.login()
         except PollingError as err:
-            raise ConfigEntryNotReady(str(err)) from err
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN, translation_key="cloud_paused", translation_placeholders={"error": str(err)}
+            ) from err
 
         if web_login_success:
             _LOGGER.info("Web interface login successful - XHR polling available")

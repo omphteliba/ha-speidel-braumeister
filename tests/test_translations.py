@@ -64,3 +64,20 @@ def test_entities_do_not_override_icons_in_code():
     for path in COMPONENT.glob("*.py"):
         text = path.read_text(encoding="utf-8")
         assert "def icon(" not in text and "icon=" not in text, path.name
+
+
+def test_exception_keys_used_in_code_are_translated():
+    """Every translated exception raised in code has a message in the translations."""
+    import re
+
+    used = set()
+    for path in COMPONENT.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        used |= set(re.findall(r'translation_domain=DOMAIN, translation_key="(\w+)"', text))
+        used |= set(re.findall(r'_error\(\s*\w+, "(\w+)"', text))
+    messages = load("en")["exceptions"]
+    assert used and used <= set(messages), used - set(messages)
+    for name, entry in messages.items():
+        assert set(re.findall(r"{(\w+)}", entry["message"])) == set(
+            re.findall(r"{(\w+)}", load("de")["exceptions"][name]["message"])
+        ), name

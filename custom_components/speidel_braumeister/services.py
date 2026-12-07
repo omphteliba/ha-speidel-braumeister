@@ -37,6 +37,15 @@ SCHEMA = vol.Schema({
 })
 
 
+def _error(cls: type[HomeAssistantError], key: str, **placeholders: Any) -> HomeAssistantError:
+    """Exception with a message from the translations (strings.json "exceptions")."""
+    return cls(
+        translation_domain=DOMAIN,
+        translation_key=key,
+        translation_placeholders={name: str(value) for name, value in placeholders.items()},
+    )
+
+
 def _coordinator(hass: HomeAssistant, entry_id: str | None):
     entries = {
         entry.entry_id: entry
@@ -44,14 +53,17 @@ def _coordinator(hass: HomeAssistant, entry_id: str | None):
         if entry.state is ConfigEntryState.LOADED
     }
     if not entry_id:
-        if len(entries) != 1:
-            raise ServiceValidationError("Choose the Braumeister (config_entry_id)")
-        entry_id = next(iter(entries))
+        # The recipe actions only work with the classic Wi-Fi module, so a touchscreen
+        # controller V2 entry does not count when choosing the default Braumeister.
+        classic = [eid for eid, entry in entries.items() if entry.data.get("transport") != KIT_MODE]
+        if len(classic) != 1:
+            raise _error(ServiceValidationError, "choose_braumeister")
+        entry_id = classic[0]
     if entry_id not in entries:
-        raise ServiceValidationError(f"No loaded Speidel Braumeister entry {entry_id}")
+        raise _error(ServiceValidationError, "entry_not_loaded", entry_id=entry_id)
     entry = entries[entry_id]
     if entry.data.get("transport") == KIT_MODE:
-        raise ServiceValidationError("This action requires a classic Braumeister Bridge entry.")
+        raise _error(ServiceValidationError, "bridge_entry_required")
     return entry.runtime_data
 
 
@@ -66,9 +78,9 @@ async def _upload_recipes(hass: HomeAssistant, call: ServiceCall) -> ServiceResp
         ) as response:
             text = await response.text()
             if response.status == 400:
-                raise ServiceValidationError(text)
+                raise _error(ServiceValidationError, "bridge_rejected", detail=text)
             if response.status != 202:
-                raise HomeAssistantError(f"Braumeister Bridge: {text} (HTTP {response.status})")
+                raise _error(HomeAssistantError, "bridge_error", detail=text, status=response.status)
             submitted = await response.json()
         job_id = submitted.get("job_id")
         loop = asyncio.get_running_loop()
@@ -78,17 +90,17 @@ async def _upload_recipes(hass: HomeAssistant, call: ServiceCall) -> ServiceResp
             async with session.get(BRIDGE_RECIPES_URL, params={"job_id": job_id} if job_id else None,
                                    timeout=ClientTimeout(total=5)) as response:
                 if response.status != 200:
-                    raise HomeAssistantError(f"Upload status unavailable (HTTP {response.status})")
+                    raise _error(HomeAssistantError, "upload_status_unavailable", status=response.status)
                 status: dict[str, Any] = await response.json()
             if status.get("result") not in ("queued", "sending") or loop.time() > deadline:
                 break
     except (ClientError, asyncio.TimeoutError) as err:
-        raise HomeAssistantError(f"Braumeister Bridge not reachable: {err}") from err
+        raise _error(HomeAssistantError, "bridge_unreachable", error=err or type(err).__name__) from err
     await coordinator.async_request_refresh()
     if status.get("result") != "confirmed":
-        raise HomeAssistantError(
-            f"Recipe upload {status.get('result', 'unknown')}: {status.get('written', 0)} of "
-            f"{status.get('recipes', '?')} recipes written. The device may now hold only these; upload again."
+        raise _error(
+            HomeAssistantError, "upload_incomplete", result=status.get("result", "unknown"),
+            written=status.get("written", 0), recipes=status.get("recipes", "?"),
         )
     _LOGGER.info("Uploaded %s recipes to the Braumeister", status.get("recipes"))
     return {"result": status["result"], "recipes": status.get("recipes")}
@@ -114,15 +126,15 @@ async def _recipe_request(hass: HomeAssistant, call: ServiceCall, operation: str
             if response.status not in (200, 202):
                 detail = await response.text()
                 if operation == "start" and response.status == 400:
-                    raise ServiceValidationError(detail)
-                raise HomeAssistantError(f"Braumeister Bridge: {detail} (HTTP {response.status})")
+                    raise _error(ServiceValidationError, "bridge_rejected", detail=detail)
+                raise _error(HomeAssistantError, "bridge_error", detail=detail, status=response.status)
             result = await response.json()
     except (ClientError, asyncio.TimeoutError) as err:
         if operation == "start":
-            raise HomeAssistantError("Bridge request failed; an upload may have been accepted. Do not retry automatically.") from err
-        raise HomeAssistantError("Bridge not reachable") from err
+            raise _error(HomeAssistantError, "upload_start_uncertain") from err
+        raise _error(HomeAssistantError, "bridge_unreachable", error=err or type(err).__name__) from err
     if result.get("device_id", "").lower() != device_id.lower():
-        raise ServiceValidationError("Upload job belongs to another device")
+        raise _error(ServiceValidationError, "job_other_device")
     return result
 
 
@@ -133,14 +145,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entry = hass.config_entries.async_get_entry(call.data[ATTR_CONFIG_ENTRY])
         if (entry is None or entry.domain != DOMAIN or entry.data.get("transport") != KIT_MODE
                 or entry.state is not ConfigEntryState.LOADED):
-            raise ServiceValidationError("Select a loaded local entry for the touchscreen controller V2.")
+            raise _error(ServiceValidationError, "kit_entry_required")
         try:
             return await entry.runtime_data.client.add_recipe(call.data["recipe"])
         except KitBusyError:
             return {"result": "rejected", "name": call.data["recipe"]["name"],
                     "http_status": 409, "reason": "session_busy"}
         except KitError as err:
-            raise HomeAssistantError(str(err)) from err
+            raise _error(HomeAssistantError, "kit_error", error=err) from err
 
     hass.services.async_register(DOMAIN, "add_kit_recipe", add_kit_recipe, schema=vol.Schema({
         vol.Required(ATTR_CONFIG_ENTRY): cv.string, vol.Required("recipe"): dict,

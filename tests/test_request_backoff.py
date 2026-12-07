@@ -240,16 +240,24 @@ def load_coordinator(package, root):
             self.hass = None
             self.data = None
 
+    class UpdateFailed(RuntimeError):
+        """Home Assistant's UpdateFailed takes translation keyword arguments."""
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args)
+            self.kwargs = kwargs
+
     stubs = {
         "homeassistant.util": mod("util", dt=types.SimpleNamespace(now=lambda: datetime.now(timezone.utc))),
         "homeassistant.core": mod("core", HomeAssistant=object, callback=lambda fn: fn),
         "homeassistant.exceptions": mod("exceptions", ConfigEntryAuthFailed=type("AuthFailed", (Exception,), {})),
         "homeassistant.helpers.aiohttp_client": mod("aiohttp", async_get_clientsession=lambda hass: None),
         "homeassistant.helpers.update_coordinator": mod(
-            "coordinator", DataUpdateCoordinator=Base, UpdateFailed=RuntimeError
+            "coordinator", DataUpdateCoordinator=Base, UpdateFailed=UpdateFailed
         ),
         f"{package}.const": mod(
-            "const", BRIDGE_MAX_AGE=10, BRIDGE_STATUS_URL="http://localhost", LOCAL_SCAN_INTERVAL=5, DEFAULT_SCAN_INTERVAL=30
+            "const", BRIDGE_MAX_AGE=10, BRIDGE_STATUS_URL="http://localhost", LOCAL_SCAN_INTERVAL=5, DEFAULT_SCAN_INTERVAL=30,
+            DOMAIN="speidel_braumeister",
         ),
         f"{package}.api": mod(
             "api",

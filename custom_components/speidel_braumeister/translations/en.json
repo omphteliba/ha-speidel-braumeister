@@ -255,5 +255,52 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "choose_braumeister": {
+      "message": "More than one Braumeister with the classic Wi-Fi module is set up. Choose one in config_entry_id."
+    },
+    "entry_not_loaded": {
+      "message": "No loaded Speidel Braumeister entry {entry_id}."
+    },
+    "bridge_entry_required": {
+      "message": "This action needs a Braumeister with the classic Wi-Fi module and the Braumeister Bridge, not the touchscreen controller V2."
+    },
+    "bridge_rejected": {
+      "message": "The Braumeister Bridge rejected the recipes: {detail}"
+    },
+    "bridge_error": {
+      "message": "Braumeister Bridge error: {detail} (HTTP {status})"
+    },
+    "bridge_unreachable": {
+      "message": "The Braumeister Bridge is not reachable: {error}"
+    },
+    "upload_status_unavailable": {
+      "message": "The upload status is not available (HTTP {status})."
+    },
+    "upload_incomplete": {
+      "message": "Recipe upload {result}: {written} of {recipes} recipes written. The Braumeister may now hold only these; upload again."
+    },
+    "upload_start_uncertain": {
+      "message": "The request to the Braumeister Bridge failed; the upload may still have been accepted. Check the upload status before trying again."
+    },
+    "job_other_device": {
+      "message": "This upload job belongs to another Braumeister."
+    },
+    "kit_entry_required": {
+      "message": "Select a loaded local entry for the touchscreen controller V2."
+    },
+    "kit_error": {
+      "message": "Touchscreen controller V2: {error}"
+    },
+    "kit_auth_failed": {
+      "message": "The touchscreen controller V2 rejected the sign-in or presented a different certificate: {error}"
+    },
+    "cloud_paused": {
+      "message": "MySpeidel is not reachable or requests are paused: {error}"
+    },
+    "auth_failed": {
+      "message": "MySpeidel rejected the login: {error}"
+    }
   }
 }

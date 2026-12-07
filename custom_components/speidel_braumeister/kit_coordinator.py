@@ -42,11 +42,17 @@ class KitCoordinator(DataUpdateCoordinator):
                 self._temperature, self._etag = temperature, tag
                 self.frame_updated_at = dt_util.utcnow()
         except (KitAuthError, KitCertificateError) as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="kit_auth_failed", translation_placeholders={"error": str(err)}
+            ) from err
         except KitBusyError as err:
-            raise UpdateFailed(str(err), retry_after=60) from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN, translation_key="kit_error", translation_placeholders={"error": str(err)}, retry_after=60
+            ) from err
         except (KitError, OSError, ValueError) as err:
-            raise UpdateFailed(str(err)) from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN, translation_key="kit_error", translation_placeholders={"error": str(err)}
+            ) from err
         return {"temperature": self._temperature, "data_source": "local_display"}
 
 
@@ -60,10 +66,14 @@ async def setup_kit(hass, entry):
         await hass.config_entries.async_forward_entry_setups(entry, ["sensor", "image"])
     except (KitAuthError, KitCertificateError) as err:
         await client.close()
-        raise ConfigEntryAuthFailed(str(err)) from err
+        raise ConfigEntryAuthFailed(
+            translation_domain=DOMAIN, translation_key="kit_auth_failed", translation_placeholders={"error": str(err)}
+        ) from err
     except KitError as err:
         await client.close()
-        raise ConfigEntryNotReady(str(err)) from err
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN, translation_key="kit_error", translation_placeholders={"error": str(err)}
+        ) from err
     except BaseException:
         await client.close()
         raise
