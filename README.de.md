@@ -38,12 +38,15 @@ auch offline. Siehe [Einrichtung und Testumfang](docs/local-bridge-mode.md).
 | Verstrichene Phasenzeit | Vom Gerät gemeldete vergangene Rast- oder Kochzeit in Sekunden, auch während Hopfengaben; außerhalb zeitgesteuerter Phasen unbekannt |
 | Verbleibende Zeit | Geschätzte verbleibende Zeit für die aktuelle Phase |
 | Brauname | Name des aktuellen Braus/Rezepts |
-| Gerätetyp | Braumeister-Modell (z. B. "Braumeister 20 Liter") |
-| Gerätemodus | Aktueller Modus (Automatik, wartet, etc.) |
+| Gerätetyp | Braumeister-Modell (z. B. "Braumeister 20 Liter"); standardmäßig deaktiviert |
+| Gerätemodus | Aktueller Modus (Automatik, wartet, etc.); standardmäßig deaktiviert, der Prozessstatus zeigt dasselbe mit festen Zuständen |
 | Aktueller Schritt | Vollständiger Schrittname (z. B. "Stone IPA – Einmaischen") |
 | Braufortschritt | Fortschrittsprozentsatz des aktuellen Brauvorgangs |
 | Zuletzt online | Letzte Zeit, zu der das Gerät online war |
 | Rezepte auf dem Gerät | Anzahl der Rezepte auf dem Braumeister; jedes Rezept (Einmaischen, Rasten, Kochzeit, Hopfengaben) steht im Attribut `recipes` |
+| Abonnement erforderlich | Ob MySpeidel ein Abonnement verlangt; standardmäßig deaktiviert |
+
+Verbindungsstatus, Abonnement erforderlich, Gerätetyp, Zuletzt online und RTC-Abweichung sind Diagnose-Entitäten (auf der Geräteseite unter *Diagnose*). Deaktivierte Entitäten lassen sich auf der Geräteseite aktivieren.
 
 Die RTC-Diagnose vergleicht die Geräteuhr mit der lokalen Home-Assistant-Zeit anhand frischer, fortschreitender Gerätezeitstempel. **RTC-Abweichung** zeigt Minuten mit Vorzeichen; **RTC prüfen** warnt bei mindestens 6 Minuten absoluter Abweichung über 3 Minuten. Fehlende oder veraltete Daten sind unbekannt, ausgeschaltete Geräte nicht verfügbar. Die Integration stellt die Geräteuhr nicht und versendet keine Benachrichtigungen.
 

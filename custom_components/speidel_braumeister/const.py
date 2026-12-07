@@ -51,12 +51,15 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
     SensorEntityDescription(
         key="connection_status",
         translation_key="connection_status",
+        entity_category=EntityCategory.DIAGNOSTIC,
         device_class="enum",
         options=CONNECTION_STATES,
     ),
     SensorEntityDescription(
         key="payment_required",
         translation_key="payment_required",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         device_class="enum",
         options=PAYMENT_STATES,
     ),
@@ -115,10 +118,13 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
     SensorEntityDescription(
         key="device_type",
         translation_key="device_type",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     SensorEntityDescription(
         key="device_mode",
         translation_key="device_mode",
+        entity_registry_enabled_default=False,
     ),
     SensorEntityDescription(
         key="current_step",
@@ -133,6 +139,7 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
     SensorEntityDescription(
         key="last_online",
         translation_key="last_online",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     SensorEntityDescription(
         key="device_recipes",

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Attributes that change with every update while brewing (display clock and timers, remaining time, start-delay countdown) are no longer stored in the recorder history
 - Recipe upload: boil temperature up to 103 °C (was 105 °C), the maximum the Braumeister accepts (#34)
 - Error messages of the actions and of setup or connection problems come from the translations, so they are shown in German too (quality scale Gold: exception translations)
+- Connection Status, Subscription Required, Device Type and Last Online are diagnostic entities; Subscription Required, Device Type and Device Mode (same information as Process Status) are disabled by default for new installations. Existing entities stay enabled (quality scale Gold: entity category, entities disabled by default)
 
 ### Fixed
 - Recipe actions: with one classic Braumeister and one touchscreen controller V2, `config_entry_id` is no longer required; only classic entries count when choosing the Braumeister

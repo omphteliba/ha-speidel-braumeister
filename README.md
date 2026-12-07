@@ -45,12 +45,15 @@ See [behavior, limits and hardware observations](docs/device-connection-monitor.
 | Elapsed Step Time | Device-reported elapsed rest or boil time in seconds, including hop-addition prompts; unknown outside timed steps |
 | Remaining Time | Estimated remaining time for the current phase |
 | Brew Name | Name of the current brew/recipe |
-| Device Type | Braumeister model (e.g., "Braumeister 20 Liter") |
-| Device Mode | Current mode as reported by the device (e.g. Automatik = automatic program, wartet = waiting) |
+| Device Type | Braumeister model (e.g., "Braumeister 20 Liter"); disabled by default |
+| Device Mode | Current mode as reported by the device (e.g. Automatik = automatic program, wartet = waiting); disabled by default, Process Status covers the same in fixed states |
 | Current Step | Full step name (e.g., "Stone IPA – Einmaischen") |
 | Brewing Progress | Progress percentage of the current brew |
 | Last Online | Last time the device was online |
 | Device Recipes | Number of recipes stored on the Braumeister; each recipe (mash-in, rests, boil time, hop additions) is listed in the `recipes` attribute |
+| Subscription Required | Whether MySpeidel reports that a subscription is needed; disabled by default |
+
+Connection Status, Subscription Required, Device Type, Last Online and RTC offset are diagnostic entities (shown under *Diagnostic* on the device page). Disabled entities can be enabled on the device page.
 
 RTC diagnostics compare the device display clock with Home Assistant local time using fresh, advancing device timestamps. **RTC offset** reports signed minutes; **Check RTC** warns when the absolute offset is at least 6 minutes for 3 minutes. Missing or stale samples are unknown, and offline devices are unavailable. The integration does not set the device clock or send notifications.
 
