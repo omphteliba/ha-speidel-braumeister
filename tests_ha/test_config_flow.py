@@ -96,3 +96,27 @@ async def test_options_flow_stores_scan_interval(hass: HomeAssistant, setup_entr
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 60})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == {"scan_interval": 60, "local_only": False}
+
+
+@pytest.mark.parametrize("data", [
+    {**CREDENTIALS, "machine_uuid": "1234567890ABCDEF.123", "scan_interval": 30},
+    {"machine_uuid": "1234567890ABCDEF", "local_only": True},
+])
+async def test_reconfigure_changes_or_adds_the_login(hass: HomeAssistant, setup_entry, data) -> None:
+    """Cloud entries change their login; local-only entries can add one for cloud mode."""
+    entry = MockConfigEntry(domain=DOMAIN, data=data, unique_id="1234567890abcdef")
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "reconfigure"
+    new_login = {"username": "other@example.invalid", "password": "new-password"}
+    with patch(f"{FLOW}.validate_auth", AsyncMock(side_effect=SpeidelAuthError("rejected"))):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], new_login)
+    assert result["errors"] == {"base": "invalid_auth"}
+    with patch(f"{FLOW}.validate_auth", AsyncMock(return_value={"success": True, "user_id": 1})) as check:
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], new_login)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    check.assert_awaited_once_with(hass, "other@example.invalid", "new-password")
+    assert entry.data["username"] == "other@example.invalid"
+    assert entry.data["password"] == "new-password"
+    assert entry.data["machine_uuid"] == data["machine_uuid"]

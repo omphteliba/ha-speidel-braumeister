@@ -56,6 +56,21 @@
         "data": {
           "password": "Local device password"
         }
+      },
+      "reconfigure": {
+        "title": "Change MySpeidel login",
+        "description": "Enter the MySpeidel login for this Braumeister. For a local-only entry this adds the login, so cloud mode can be switched on in the options.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reconfigure_kit": {
+        "title": "Change the controller address",
+        "description": "Enter the new HTTPS address shown on the touchscreen controller V2. Its certificate and the local password are checked again; device and entities stay the same.",
+        "data": {
+          "address": "Local HTTPS address"
+        }
       }
     },
     "error": {
@@ -70,7 +85,8 @@
     },
     "abort": {
       "already_configured": "This Braumeister is already configured",
-      "reauth_successful": "Password updated"
+      "reauth_successful": "Password updated",
+      "reconfigure_successful": "Configuration updated"
     }
   },
   "options": {

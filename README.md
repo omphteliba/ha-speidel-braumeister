@@ -157,6 +157,15 @@ To change the scan interval later: **Settings** > **Devices & Services** > **Spe
 
 If you change your My Speidel password, Home Assistant asks you under **Settings** > **Devices & Services** to re-authenticate the integration. Enter the new password there; the integration does not have to be removed and set up again.
 
+### Changing the Setup
+
+**Settings** > **Devices & Services** > **Speidel Braumeister**, ⋮ menu of the entry > **Reconfigure**:
+
+- Braumeister with the classic Wi-Fi module: change the MySpeidel username and password. A local-only entry gets a MySpeidel login this way, so cloud mode can then be switched on in the options.
+- Touchscreen controller V2: enter a new address when the controller got a new IP address. The certificate and the local password are checked again; device and entities stay the same.
+
+Polling interval and local/cloud mode are in the options (**Configure**).
+
 ### Removing the Integration
 
 1. Go to **Settings** > **Devices & Services** > **Speidel Braumeister**

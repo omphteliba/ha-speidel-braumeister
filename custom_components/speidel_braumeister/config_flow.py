@@ -143,7 +143,7 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             try:
                 self._kit_origin = origin_for(user_input["address"])
                 self._kit_name = user_input["name"]
-                if f"kit:{self._kit_origin}" in self._async_current_ids():
+                if self._kit_configured(self._kit_origin):
                     return self.async_abort(reason="already_configured")
                 self._kit_pin = await certificate_fingerprint(self._kit_origin)
                 return await self.async_step_kit_login()
@@ -174,6 +174,12 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_PASSWORD: user_input[CONF_PASSWORD]}
                 if self.source == "reauth":
                     return self.async_update_reload_and_abort(self._get_reauth_entry(), data_updates=data)
+                if self.source == config_entries.SOURCE_RECONFIGURE:
+                    # New address, same device: keep the machine ID so device and entity IDs stay
+                    return self.async_update_reload_and_abort(self._get_reconfigure_entry(), data_updates={
+                        "address": self._kit_origin, "certificate_sha256": self._kit_pin,
+                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                    })
                 # Claim the device only after sign-in. A closed password form may
                 # otherwise keep a subsequent setup from reaching this step.
                 await self.async_set_unique_id(data[CONF_MACHINE_UUID])
@@ -235,6 +241,14 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required(CONF_MACHINE_UUID): vol.In(devices) if devices else str,
         }))
 
+    def _kit_configured(self, origin: str, ignore: str | None = None) -> bool:
+        """A controller entry with this address exists (its ID keeps the first address)."""
+        return any(
+            entry.entry_id != ignore
+            and (entry.unique_id == f"kit:{origin}" or entry.data.get("address") == origin)
+            for entry in self._async_current_entries()
+        )
+
     def _device_already_configured(self, machine: str) -> bool:
         """Match both cloud combined UUIDs and local long IDs, including legacy entries."""
         device_id = machine.split(".")[0].lower()
@@ -278,6 +292,54 @@ class SpeidelBraumeisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "help_text": "Enter your Braumeister's Machine UUID. You can find this in the My Speidel app or web interface."
             },
         )
+
+    async def async_step_reconfigure(self, user_input: Optional[dict[str, Any]] = None) -> FlowResult:
+        """Change the MySpeidel login, or the address of a touchscreen controller V2."""
+        entry = self._get_reconfigure_entry()
+        if entry.data.get("transport") == KIT_MODE:
+            return await self.async_step_reconfigure_kit()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            username = user_input[CONF_USERNAME].strip()
+            try:
+                await validate_auth(self.hass, username, user_input[CONF_PASSWORD])
+            except SpeidelAuthError:
+                errors["base"] = "invalid_auth"
+            except (SpeidelApiError, SpeidelConnectionError):
+                errors["base"] = "cannot_connect"
+            except Exception:  # pylint: disable=broad-except
+                _LOGGER.exception("Unexpected exception during reconfiguration")
+                errors["base"] = "unknown"
+            else:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_USERNAME: username, CONF_PASSWORD: user_input[CONF_PASSWORD]}
+                )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({
+                vol.Required(CONF_USERNAME, default=entry.data.get(CONF_USERNAME, "")): str,
+                vol.Required(CONF_PASSWORD): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+            }),
+            errors=errors,
+        )
+
+    async def async_step_reconfigure_kit(self, user_input: Optional[dict[str, Any]] = None) -> FlowResult:
+        """New address of the touchscreen controller V2; certificate and sign-in are checked again."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                origin = origin_for(user_input["address"])
+                if self._kit_configured(origin, ignore=entry.entry_id):
+                    return self.async_abort(reason="already_configured")
+                self._kit_origin = origin
+                self._kit_pin = await certificate_fingerprint(origin)
+                return await self.async_step_kit_login()
+            except (ValueError, OSError, TimeoutError):
+                errors["base"] = "kit_connect"
+        return self.async_show_form(step_id="reconfigure_kit", errors=errors, data_schema=vol.Schema({
+            vol.Required("address", default=(user_input or {}).get("address", entry.data["address"])): str,
+        }))
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> FlowResult:
         """The stored password was rejected: ask for a new one."""

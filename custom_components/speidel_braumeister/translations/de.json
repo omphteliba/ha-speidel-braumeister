@@ -56,6 +56,21 @@
         "data": {
           "password": "Lokales Gerätekennwort"
         }
+      },
+      "reconfigure": {
+        "title": "MySpeidel-Anmeldung ändern",
+        "description": "Gib die MySpeidel-Anmeldung für diesen Braumeister ein. Bei einem rein lokalen Eintrag wird sie damit ergänzt, sodass der Cloud-Modus in den Optionen eingeschaltet werden kann.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      },
+      "reconfigure_kit": {
+        "title": "Adresse der Steuerung ändern",
+        "description": "Gib die neue HTTPS-Adresse ein, die die Touchscreen-Steuerung V2 anzeigt. Zertifikat und lokales Passwort werden erneut geprüft; Gerät und Entitäten bleiben erhalten.",
+        "data": {
+          "address": "Lokale HTTPS-Adresse"
+        }
       }
     },
     "error": {
@@ -70,7 +85,8 @@
     },
     "abort": {
       "already_configured": "Diese Braumeister ist bereits konfiguriert",
-      "reauth_successful": "Passwort aktualisiert"
+      "reauth_successful": "Passwort aktualisiert",
+      "reconfigure_successful": "Konfiguration aktualisiert"
     }
   },
   "options": {

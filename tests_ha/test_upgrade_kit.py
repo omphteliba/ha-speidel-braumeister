@@ -126,3 +126,35 @@ async def test_certificate_rotation_repairs_existing_entry_without_replaying_pas
         assert entry.data["certificate_sha256"] == final
         new_client.assert_called_with(origin, final, "reentered")
         assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_reconfigure_moves_controller_to_new_address_and_keeps_ids(hass):
+    old = "https://kit.local:8443"
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=f"kit:{old}", data={
+        "transport": "upgrade_kit", "address": old, "certificate_sha256": "00" * 32,
+        "machine_uuid": f"kit:{old}", "local_only": True, "password": "test",
+    })
+    entry.add_to_hass(hass)
+    other = MockConfigEntry(domain=DOMAIN, unique_id="kit:https://taken.local:8443", data={
+        "transport": "upgrade_kit", "address": "https://taken.local:8443", "certificate_sha256": "22" * 32,
+        "machine_uuid": "kit:https://taken.local:8443", "local_only": True, "password": "test",
+    })
+    other.add_to_hass(hass)
+    client = AsyncMock()
+    with patch.object(config_flow, "certificate_fingerprint", AsyncMock(return_value="11" * 32)), \
+         patch.object(config_flow, "KitClient", return_value=client) as make_client, \
+         patch(f"{PKG}.async_setup_entry", return_value=True):
+        step = await entry.start_reconfigure_flow(hass)
+        assert step["step_id"] == "reconfigure_kit"
+        taken = await hass.config_entries.flow.async_configure(step["flow_id"], {"address": "https://taken.local:8443"})
+        assert taken["type"] == "abort" and taken["reason"] == "already_configured"
+        step = await entry.start_reconfigure_flow(hass)
+        step = await hass.config_entries.flow.async_configure(step["flow_id"], {"address": "https://192.0.2.7:8443"})
+        assert step["step_id"] == "kit_login"
+        done = await hass.config_entries.flow.async_configure(step["flow_id"], {"password": "new"})
+    assert done["type"] == "abort" and done["reason"] == "reconfigure_successful"
+    make_client.assert_called_with("https://192.0.2.7:8443", "11" * 32, "new")
+    assert entry.data["address"] == "https://192.0.2.7:8443"
+    assert entry.data["certificate_sha256"] == "11" * 32
+    assert entry.data["password"] == "new"
+    assert entry.data["machine_uuid"] == f"kit:{old}" and entry.unique_id == f"kit:{old}"

@@ -150,6 +150,15 @@ Das Aktualisierungsintervall ändern Sie später unter **Einstellungen** > **Ger
 
 Ändern Sie Ihr My-Speidel-Passwort, fordert Home Assistant Sie unter **Einstellungen** > **Geräte & Dienste** auf, die Integration erneut zu authentifizieren. Geben Sie dort das neue Passwort ein; die Integration muss nicht gelöscht und neu eingerichtet werden.
 
+### Einrichtung ändern
+
+**Einstellungen** > **Geräte & Dienste** > **Speidel Braumeister**, ⋮-Menü des Eintrags > **Neu konfigurieren**:
+
+- Braumeister mit klassischem WLAN-Modul: MySpeidel-Benutzername und -Passwort ändern. Ein rein lokaler Eintrag bekommt so eine MySpeidel-Anmeldung, danach lässt sich in den Optionen der Cloud-Modus einschalten.
+- Touchscreen-Steuerung V2: neue Adresse eingeben, wenn die Steuerung eine neue IP-Adresse bekommen hat. Zertifikat und lokales Passwort werden erneut geprüft; Gerät und Entitäten bleiben erhalten.
+
+Abfrageintervall und lokaler/Cloud-Modus stehen in den Optionen (**Konfigurieren**).
+
 ### Integration entfernen
 
 1. Gehen Sie zu **Einstellungen** > **Geräte & Dienste** > **Speidel Braumeister**
