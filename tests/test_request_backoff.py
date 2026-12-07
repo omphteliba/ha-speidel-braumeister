@@ -295,6 +295,54 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         api.get_latest_data.assert_not_awaited()
         self.assertEqual(obj.update_interval.total_seconds(), 30)
 
+    async def test_device_known_to_bridge_is_offline_during_cloud_cooldown(self):
+        """Switched-off device: the entry starts as offline instead of 'not ready'."""
+        coordinator = load_coordinator(PACKAGE, ROOT)
+        api = types.SimpleNamespace(get_timeseries=AsyncMock(side_effect=policy.RetryLater(1000)),
+                                    get_latest_data=AsyncMock(side_effect=policy.RetryLater(1000)))
+        obj = coordinator.SpeidelBraumeisterDataCoordinator(None, api, "TEST")
+
+        async def stale_bridge():
+            obj._bridge_knows_device = True
+            return None
+
+        obj._fetch_bridge = stale_bridge
+        for web_auth in (types.SimpleNamespace(get_device_status=AsyncMock(side_effect=policy.RetryLater(1000))), None):
+            obj.web_auth = web_auth
+            obj._cloud_retry_at = 0.0
+            result = await obj._async_update_data()
+            self.assertEqual(result["connection_status"], "offline")
+            self.assertEqual(result["data_source"], "bridge")
+
+    async def test_stale_bridge_flag_from_status(self):
+        coordinator = load_coordinator(PACKAGE, ROOT)
+        obj = coordinator.SpeidelBraumeisterDataCoordinator(None, None, "ABC.1")
+
+        class Response:
+            status = 200
+
+            def __init__(self, body):
+                self.body = body
+
+            async def json(self):
+                return self.body
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *exc):
+                return False
+
+        for devices, known in (
+            ([{"device_id": "abc", "bm_stat": "x", "bm_stat_received": 0}], True),
+            ([{"device_id": "other", "bm_stat": "x", "bm_stat_received": 0}], False),
+            ([], False),
+        ):
+            session = types.SimpleNamespace(get=lambda *a, body={"now": 1000, "devices": devices}, **k: Response(body))
+            with patch.object(coordinator, "async_get_clientsession", lambda hass: session):
+                self.assertIsNone(await obj._fetch_bridge())
+            self.assertIs(obj._bridge_knows_device, known)
+
     async def test_bridge_stays_live_during_cloud_cooldown(self):
         coordinator = load_coordinator(PACKAGE, ROOT)
         obj = coordinator.SpeidelBraumeisterDataCoordinator(None, None, "TEST")

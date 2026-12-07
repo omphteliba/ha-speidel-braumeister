@@ -63,6 +63,8 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._logged_connection: Optional[str] = None
         # Bridge time of the previous successful poll, to catch alarms confirmed in between
         self._bridge_seen: Optional[float] = None
+        # The Bridge has received messages from this device before (it sends via the Bridge)
+        self._bridge_knows_device = False
         # Cloud API v1.0 timeseries: last raw answer (for diagnostics) and retry backoff
         self.cloud_series: Optional[dict[str, Any]] = None
         self._cloud_retry_at = 0.0
@@ -257,7 +259,12 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 status = await response.json()
         except (ClientError, asyncio.TimeoutError, ValueError) as err:
             _LOGGER.debug("Braumeister Bridge not reachable: %s", err)
+            self._bridge_knows_device = False
             return None
+        self._bridge_knows_device = any(
+            device.get("device_id", "").lower() == device_id.lower() and device.get("bm_stat")
+            for device in status.get("devices", [])
+        )
         self._remember_recipes(recipes_from_bridge(status, device_id))
         data = from_bridge(status, device_id, (10 if self.local_only else BRIDGE_MAX_AGE), self._bridge_seen)
         self._bridge_seen = status.get("now") if data is not None else None
@@ -390,14 +397,15 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return result
                     
             except PollingError as err:
-                raise UpdateFailed(
-                    translation_domain=DOMAIN, translation_key="cloud_paused", translation_placeholders={"error": str(err)}
-                ) from err
+                return self._cloud_unavailable(err)
             except Exception as err:
                 _LOGGER.debug("XHR polling error: %s", err)
-        
+
         # PRIORITY 2: Cloud API v1.0 timeseries (devices not using api2.myspeidel.com)
-        cloud_data = await self._fetch_cloud_timeseries()
+        try:
+            cloud_data = await self._fetch_cloud_timeseries()
+        except PollingError as err:
+            return self._cloud_unavailable(err)
         if cloud_data:
             result.update(cloud_data)
             if cloud_data.get("connection_status") == "online":
@@ -450,9 +458,7 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return result
 
         except PollingError as err:
-            raise UpdateFailed(
-                translation_domain=DOMAIN, translation_key="cloud_paused", translation_placeholders={"error": str(err)}
-            ) from err
+            return self._cloud_unavailable(err)
         except SpeidelPaymentRequiredError:
             _LOGGER.debug("Payment required - device may be offline")
             return self._get_offline_result()
@@ -471,6 +477,22 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.debug("Unexpected error (device may be offline): %s", err)
             return self._get_offline_result()
 
+    def _cloud_unavailable(self, err: PollingError) -> dict[str, Any]:
+        """MySpeidel failed or asked for a pause.
+
+        If the device sends through the Bridge and the Bridge has no fresh message,
+        the device is off: report it offline instead of failing setup or the update.
+        Otherwise the state is unknown and the update fails.
+        """
+        if self._bridge_knows_device:
+            _LOGGER.debug("MySpeidel unavailable (%s); Bridge has no fresh data, device is offline", err)
+            offline = self._get_offline_result()
+            offline["data_source"] = "bridge"
+            return offline
+        raise UpdateFailed(
+            translation_domain=DOMAIN, translation_key="cloud_paused", translation_placeholders={"error": str(err)}
+        ) from err
+
     async def _fetch_cloud_timeseries(self) -> Optional[dict[str, Any]]:
         """Status from the Cloud API v1.0 timeseries, or None.
 
@@ -481,10 +503,8 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
         try:
             series = await self._api.get_timeseries(self._machine_uuid)
-        except PollingError as err:
-            raise UpdateFailed(
-                translation_domain=DOMAIN, translation_key="cloud_paused", translation_placeholders={"error": str(err)}
-            ) from err
+        except PollingError:
+            raise
         except SpeidelPaymentRequiredError:
             self.cloud_series = {"status": {"process": 402}}
             self._cloud_retry_at = time.monotonic() + 3600

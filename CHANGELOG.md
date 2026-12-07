@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A Braumeister that sends through the Braumeister Bridge but is switched off no longer keeps its entry "not ready" (retried every 10 minutes) when MySpeidel fails or asks for a pause. The entry starts and shows the device as offline, and picks up data as soon as the device is switched on
+
 ## [3.4.0] - 2026-12-07
 
 ### Added
