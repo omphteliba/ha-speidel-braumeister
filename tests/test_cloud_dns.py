@@ -20,7 +20,11 @@ async def test_rewritten_cloud_address_rejected(bridge_module, address):
 
 
 @pytest.mark.parametrize("dns_port", [0, 53])
-async def test_cloud_resolver_independent_of_inbound_dns(bridge_module, monkeypatch, dns_port):
+@pytest.mark.parametrize("forwarding", [
+    {},
+    {"forward_to_cloud": False, "device_settings": [{"device_id": "00000000000000AA", "forward_to_cloud": True}]},
+])
+async def test_cloud_resolver_independent_of_inbound_dns(bridge_module, monkeypatch, dns_port, forwarding):
     delegate = AsyncMock()
     delegate.resolve.return_value = [{"host": "1.1.1.1"}]
     seen = []
@@ -28,7 +32,8 @@ async def test_cloud_resolver_independent_of_inbound_dns(bridge_module, monkeypa
         seen.append(kwargs)
         return delegate
     monkeypatch.setattr(bridge_module, "AsyncResolver", resolver_factory)
-    obj = bridge_module.Bridge({**bridge_module.DEFAULTS, "dns_port": dns_port, "state_file": "", "cloud_dns": ["1.1.1.1", "1.0.0.1"]})
+    obj = bridge_module.Bridge({**bridge_module.DEFAULTS, **forwarding, "dns_port": dns_port,
+                                "state_file": "", "cloud_dns": ["1.1.1.1", "1.0.0.1"]})
     await obj.start_session()
     try:
         assert bridge_module.DEFAULTS["dns_port"] == 53

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Braumeister Bridge: cloud forwarding, local control permissions and recipe uploads can be set per Braumeister in `device_settings`, so one Bridge can keep one kettle local while another keeps using MySpeidel. Each device has its own pending action and upload (thanks to DanielP-1337, #42)
+
 ### Fixed
 - A Braumeister that sends through the Braumeister Bridge but is switched off no longer keeps its entry "not ready" (retried every 10 minutes) when MySpeidel fails or asks for a pause. The entry starts and shows the device as offline, and picks up data as soon as the device is switched on
 

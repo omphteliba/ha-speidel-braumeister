@@ -9,9 +9,10 @@ setup authentication, optional web metadata, cloud fallback and diagnostic probe
 1. Keep the existing Speidel Braumeister integration entry. In its Configure/Options
    dialog enable **Local Bridge only (no cloud)**. The integration reloads with a
    fixed five-second polling interval; the separate cloud interval is ignored.
-2. In the Bridge app set `forward_to_cloud: false` and restart the app. Preserve DNS
-   routing and all existing control permissions. MySpeidel will no longer receive
-   the device's current state.
+2. In the Bridge app set `forward_to_cloud: false` for this Braumeister under
+   [per-device settings](../braumeister_bridge/DOCS.md#settings-for-individual-braumeisters),
+   or set it at the top level as the default. Keep the existing DNS routing and
+   control permissions. Restart the app. MySpeidel will stop receiving the device's current state.
 3. Keep the current entities and dashboard mappings. No duplicate device is needed.
 
 New installations select local-only mode on the first setup form, leave cloud

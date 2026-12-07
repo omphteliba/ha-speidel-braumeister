@@ -61,8 +61,42 @@ App option: `passthrough_url: http://127.0.0.1:8300`
 | `passthrough_url` | empty | Where other requests on port 80 go, e.g. `http://127.0.0.1:8300`. |
 | `api_port` | `8642` | Local status API for the integration (only reachable from the host). |
 | `log_level` | `info` | `debug` logs every message. |
+| `control_enabled` | `false` | Allow menu and control actions from the local API. |
+| `program_control_enabled` | `false` | Allow program actions that can start heating when remote heating is also enabled. |
+| `manual_pump_enabled` | `false` | Allow local manual pump controls. |
+| `allow_remote_heating` | `false` | Allow local control actions that can start heating. |
 | `recipe_write_enabled` | `false` | Allow replacing the device's recipes via the local API (see *Recipe upload*). |
+| `device_settings` | `[]` | Override the six forwarding, control, and recipe options above for individual devices. |
 
+### Settings for individual Braumeisters
+
+Open the Bridge app's **Configuration** tab. Under `device_settings`, add one entry
+per Braumeister you want to configure. Use the long `device_id` from the local
+device picker or the Bridge's `GET /api/status` response. IDs are case-insensitive.
+Save the options and restart the Bridge app.
+
+```yaml
+forward_to_cloud: true
+control_enabled: false
+recipe_write_enabled: false
+device_settings:
+  - device_id: "00000000000000AA"
+    control_enabled: true
+  - device_id: "00000000000000BB"
+    forward_to_cloud: false
+    control_enabled: true
+    recipe_write_enabled: true
+```
+
+In this example, both listed Braumeisters accept local menu commands. AA forwards
+to MySpeidel. BB handles its requests locally and accepts local recipe uploads.
+Other devices use the top-level settings. Each omitted option inherits its
+top-level value, and an explicit `false` overrides a top-level `true`.
+
+The control and recipe permissions apply to the Bridge's local API. Devices with
+cloud forwarding enabled still receive MySpeidel's replies and commands. To keep
+a device local, set `forward_to_cloud: false` for its ID. Requests without a
+device ID follow the top-level forwarding setting.
 
 ## Cloud DNS and AdGuard rewrites
 
@@ -118,13 +152,15 @@ List navigation uses the device-reported recipe count (one to nine) and
 confirms the expected highlighted slot, including wraparound.
 
 The Bridge requires recent status with both actuators off. HTTP 202 means the
-action is queued. Only one action can be pending across the Bridge.
+action is queued. Each Braumeister can have one pending action or recipe upload.
+Other Braumeisters can accept actions and uploads at the same time.
 
 The Bridge adds the key once on a fresh matching device poll with the
 standard successful acknowledgment, including the local reply when cloud
 forwarding is disabled or unavailable. Other cloud responses pass through
 as received by the normal forwarding path. GET `/api/control` returns the
-latest action's outcome. A later device poll reporting the expected screen
+latest action's outcome. Use `GET /api/control?device_id=<id>` for one Braumeister.
+A later device poll reporting the expected screen
 and actuator flags marks it confirmed. An action expires after five seconds
 in the queue or becomes unconfirmed after five seconds awaiting telemetry.
 
@@ -223,6 +259,10 @@ replays what My Speidel does: it deletes all recipes (`$d=A`) and writes one slo
 per poll (`$rz=…`), each confirmed by the recipe count in the next status and
 resent up to three times. GET `/api/recipes` returns `queued`, `sending`,
 `confirmed`, `state_changed` (device left the main menu) or `unconfirmed`.
+Use `GET /api/recipes?device_id=<id>` for that Braumeister's latest upload, or
+include its `job_id` to check a specific upload. The unfiltered endpoint returns
+the latest upload across the Bridge. A local upload replaces the recipe list
+only on the selected Braumeister.
 
 If an upload stops halfway, the device has only the recipes written so far:
 simply upload again. The last recipe list the device reported is kept in

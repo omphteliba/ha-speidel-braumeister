@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Set cloud forwarding, local control permissions, and recipe uploads per Braumeister
+  in `device_settings`. Each device inherits any options it omits and has its own pending commands and uploads (thanks to DanielP-1337, #42)
+
 ## 0.7.0
 
 - App icon and logo: the Speidel and Braumeister logos, used with permission of Speidel
