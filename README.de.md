@@ -205,7 +205,7 @@ Die Aktion wartet, bis der Braumeister jedes Rezept bestätigt hat (etwa 2 Sekun
 
 [`examples/brewery-dashboard.yaml`](examples/brewery-dashboard.yaml) ist ein fertiges Brauerei-Dashboard: Temperatur-Tacho, Chips für Pumpe/Heizung/Restzeit, Fortschrittsbalken, ein pulsierendes Alarm-Banner mit dem Alarmtext, die Temperaturkurve mit Zielwert sowie das aktuelle Rezept und alle Rezepte auf dem Gerät. Die Texte im Dashboard sind englisch.
 
-Benötigt werden diese Dashboard-Karten aus dem Marktplatz (oder HACS): **Mushroom**, **ApexCharts card**, **Bar Card** und **card-mod**.
+Benötigt werden diese Dashboard-Karten aus dem Marktplatz (oder HACS): **Mushroom**, **M3 Cards** ([j0sp0r/m3-cards](https://github.com/j0sp0r/m3-cards), für die Temperaturkurve), **Bar Card** und **card-mod**. Die bisher genutzte ApexCharts-Karte ist archiviert und wird nicht mehr gepflegt.
 
 1. Einstellungen → Dashboards → Dashboard hinzufügen → Neues Dashboard von Grund auf.
 2. Öffnen, ⋮ → Dashboard bearbeiten → ⋮ → Rohkonfigurationseditor, und die Datei einfügen.

@@ -216,7 +216,7 @@ The action waits until the Braumeister has confirmed every recipe (about 2 secon
 
 [`examples/brewery-dashboard.yaml`](examples/brewery-dashboard.yaml) is a ready-made brewery dashboard: temperature gauge, pump/heater/timer chips, progress bar, a pulsing alarm banner with the alarm text, the temperature curve with the target, and the current recipe plus all recipes on the device.
 
-It needs these dashboard cards from the Marketplace (or HACS): **Mushroom**, **ApexCharts card**, **Bar Card** and **card-mod**.
+It needs these dashboard cards from the Marketplace (or HACS): **Mushroom**, **M3 Cards** ([j0sp0r/m3-cards](https://github.com/j0sp0r/m3-cards), for the temperature curve), **Bar Card** and **card-mod**. The ApexCharts card used before is archived and no longer maintained.
 
 1. Settings → Dashboards → Add dashboard → New dashboard from scratch.
 2. Open it, ⋮ → Edit dashboard → ⋮ → Raw configuration editor, and paste the file.

@@ -1,6 +1,6 @@
 # Brewery dashboard for the Speidel Braumeister integration
 #
-# Requires these HACS frontend cards: Mushroom, ApexCharts card, Bar Card, card-mod.
+# Requires these frontend cards (Marketplace or HACS): Mushroom, M3 Cards, Bar Card, card-mod.
 #
 # Entity IDs: this file uses the IDs of an English installation with the device named
 # "Braumeister". If yours differ (e.g. sensor.braumeister_temperatur in German, or a _2
@@ -133,33 +133,28 @@ views:
         cards:
           - type: custom:mushroom-title-card
             title: History
-          - type: custom:apexcharts-card
-            graph_span: 4h
-            header:
-              show: true
-              title: Temperature
-              show_states: true
-              colorize_states: true
-            yaxis:
-              - min: 0
-                max: 105
-                decimals: 0
-            series:
+          - type: custom:m3-multi-graph-card
+            name: Temperature
+            icon: mdi:thermometer
+            device_class: temperature
+            entities:
               - entity: sensor.braumeister_temperature
                 name: Actual
                 color: "#f59e0b"
-                stroke_width: 3
-                group_by:
-                  func: last
-                  duration: 1min
               - entity: sensor.braumeister_target_temperature
                 name: Target
                 color: "#94a3b8"
-                curve: stepline
-                stroke_width: 2
-                group_by:
-                  func: last
-                  duration: 1min
+            summary: entity
+            summary_entity: sensor.braumeister_temperature
+            default_focus: sensor.braumeister_temperature
+            ranges:
+              - 6h
+              - 12h
+              - 24h
+            decimals: 1
+            height: 180
+            y_ticks: 4
+            show_y_labels: true
           - type: history-graph
             title: Pump, heater & alarm
             hours_to_show: 4
