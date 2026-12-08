@@ -272,6 +272,12 @@
       }
     }
   },
+  "issues": {
+    "rtc_offset": {
+      "title": "Die Uhr von {name} geht falsch",
+      "description": "Die Uhr des Braumeisters weicht {offset} Minuten von der Zeit in Home Assistant ab. Das Brauen ist davon nicht betroffen, aber das Gerät zeigt die falsche Uhrzeit an.\n\nStelle die Uhr am Braumeister. Diese Meldung verschwindet, sobald die Uhr wieder auf 5 Minuten genau geht."
+    }
+  },
   "exceptions": {
     "choose_braumeister": {
       "message": "Es ist mehr als ein Braumeister mit klassischem WLAN-Modul eingerichtet. Wähle einen unter config_entry_id."

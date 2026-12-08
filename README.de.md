@@ -48,7 +48,7 @@ auch offline. Siehe [Einrichtung und Testumfang](docs/local-bridge-mode.md).
 
 Verbindungsstatus, Abonnement erforderlich, Gerätetyp, Zuletzt online und RTC-Abweichung sind Diagnose-Entitäten (auf der Geräteseite unter *Diagnose*). Deaktivierte Entitäten lassen sich auf der Geräteseite aktivieren.
 
-Die RTC-Diagnose vergleicht die Geräteuhr mit der lokalen Home-Assistant-Zeit anhand frischer, fortschreitender Gerätezeitstempel. **RTC-Abweichung** zeigt Minuten mit Vorzeichen; **RTC prüfen** warnt bei mindestens 6 Minuten absoluter Abweichung über 3 Minuten. Fehlende oder veraltete Daten sind unbekannt, ausgeschaltete Geräte nicht verfügbar. Die Integration stellt die Geräteuhr nicht und versendet keine Benachrichtigungen.
+Die RTC-Diagnose vergleicht die Geräteuhr mit der lokalen Home-Assistant-Zeit anhand frischer, fortschreitender Gerätezeitstempel. **RTC-Abweichung** zeigt Minuten mit Vorzeichen; **RTC prüfen** warnt bei mindestens 6 Minuten absoluter Abweichung über 3 Minuten. Fehlende oder veraltete Daten sind unbekannt, ausgeschaltete Geräte nicht verfügbar. Solange **RTC prüfen** an ist, zeigt eine Reparatur-Meldung unter **Einstellungen → System → Reparaturen** die Abweichung; sie verschwindet, sobald die Uhr wieder auf 5 Minuten genau geht. Die Integration stellt die Geräteuhr nicht.
 
 ### Binäre Sensoren
 

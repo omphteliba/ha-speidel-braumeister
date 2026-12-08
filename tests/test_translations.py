@@ -81,3 +81,17 @@ def test_exception_keys_used_in_code_are_translated():
         assert set(re.findall(r"{(\w+)}", entry["message"])) == set(
             re.findall(r"{(\w+)}", load("de")["exceptions"][name]["message"])
         ), name
+
+
+def test_repair_issues_translated_with_same_placeholders():
+    """Every repair issue raised in code has a title and description in both languages."""
+    import re
+
+    issues = load("en")["issues"]
+    assert 'translation_key="rtc_offset"' in (COMPONENT / "rtc_repair.py").read_text(encoding="utf-8")
+    assert "rtc_offset" in issues
+    for name, entry in issues.items():
+        for field in ("title", "description"):
+            assert set(re.findall(r"{(\w+)}", entry[field])) == set(
+                re.findall(r"{(\w+)}", load("de")["issues"][name][field])
+            ), (name, field)

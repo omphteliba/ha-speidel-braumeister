@@ -24,6 +24,7 @@ from .coordinator import SpeidelBraumeisterDataCoordinator
 from .web_auth import SpeidelWebAuth
 from .request_policy import PollingError, RequestPolicy
 from .services import async_setup_services
+from .rtc_repair import async_remove_rtc_issue, async_update_rtc_issue
 from .kit_client import KIT_MODE
 from .kit_remote import async_setup_display
 
@@ -148,6 +149,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await coordinator.async_request_refresh()
 
     entry.async_on_unload(hass.bus.async_listen("braumeister_menu_updated", refresh_after_action))
+
+    # Repair issue while the device clock is off (cleared once it is right again)
+    def update_rtc_issue() -> None:
+        async_update_rtc_issue(hass, entry, coordinator.data)
+
+    update_rtc_issue()
+    entry.async_on_unload(coordinator.async_add_listener(update_rtc_issue))
+    entry.async_on_unload(lambda: async_remove_rtc_issue(hass, entry))
 
     # No real-time push client: the former MQTT client was based on a guessed
     # protocol and never received data. See docs/NEW_DEVICES.md for how owners of

@@ -55,7 +55,7 @@ See [behavior, limits and hardware observations](docs/device-connection-monitor.
 
 Connection Status, Subscription Required, Device Type, Last Online and RTC offset are diagnostic entities (shown under *Diagnostic* on the device page). Disabled entities can be enabled on the device page.
 
-RTC diagnostics compare the device display clock with Home Assistant local time using fresh, advancing device timestamps. **RTC offset** reports signed minutes; **Check RTC** warns when the absolute offset is at least 6 minutes for 3 minutes. Missing or stale samples are unknown, and offline devices are unavailable. The integration does not set the device clock or send notifications.
+RTC diagnostics compare the device display clock with Home Assistant local time using fresh, advancing device timestamps. **RTC offset** reports signed minutes; **Check RTC** warns when the absolute offset is at least 6 minutes for 3 minutes. Missing or stale samples are unknown, and offline devices are unavailable. While **Check RTC** is on, a repair issue under **Settings → System → Repairs** shows the offset; it disappears once the clock is within 5 minutes again. The integration does not set the device clock.
 
 ### Binary Sensors
 

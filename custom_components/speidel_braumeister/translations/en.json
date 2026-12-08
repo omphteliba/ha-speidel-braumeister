@@ -272,6 +272,12 @@
       }
     }
   },
+  "issues": {
+    "rtc_offset": {
+      "title": "The clock of {name} is off",
+      "description": "The Braumeister's clock is {offset} minutes off from Home Assistant's time. Brewing is not affected, but the device shows the wrong time.\n\nSet the clock on the Braumeister. This message disappears once the clock is within 5 minutes again."
+    }
+  },
   "exceptions": {
     "choose_braumeister": {
       "message": "More than one Braumeister with the classic Wi-Fi module is set up. Choose one in config_entry_id."
