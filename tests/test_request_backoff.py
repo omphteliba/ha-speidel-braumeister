@@ -121,6 +121,26 @@ class RequestTests(unittest.IsolatedAsyncioTestCase):
             async with policy.RequestPolicy().request(cancel, "test"):
                 pass
 
+    async def test_server_error_logged_at_debug_while_quiet(self):
+        class Response:
+            status = 500
+            headers = {}
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *exc):
+                return False
+
+        for quiet, level in ((False, "WARNING"), (True, "DEBUG")):
+            request_policy = policy.RequestPolicy()
+            request_policy.quiet = quiet
+            with self.subTest(quiet=quiet), self.assertLogs(policy._LOGGER, "DEBUG") as logs:
+                with self.assertRaises(policy.RetryLater):
+                    async with request_policy.request(lambda *a, **k: Response(), "https://x.invalid/a/b"):
+                        pass
+            self.assertEqual([r.levelname for r in logs.records], [level])
+
     async def test_repeated_transport_errors_do_not_start_or_escalate_cooldown(self):
         for error in (TimeoutError, policy.ClientError):
             request_policy = policy.RequestPolicy()
@@ -324,6 +344,33 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
             result = await obj._async_update_data()
             self.assertEqual(result["connection_status"], "offline")
             self.assertEqual(result["data_source"], "bridge")
+
+    async def test_cloud_errors_quiet_only_while_bridge_device_is_off(self):
+        """Server errors are expected only while a device known to the Bridge sends nothing."""
+        coordinator = load_coordinator(PACKAGE, ROOT)
+        request_policy = policy.RequestPolicy()
+        api = types.SimpleNamespace(request_policy=request_policy,
+                                    get_timeseries=AsyncMock(side_effect=policy.RetryLater(1000)),
+                                    get_latest_data=AsyncMock(side_effect=policy.RetryLater(1000)))
+        obj = coordinator.SpeidelBraumeisterDataCoordinator(None, api, "TEST")
+        obj._add_web_texts = AsyncMock()
+        for knows, data, quiet in (
+            (True, None, True),
+            (True, {"temperature": 50.0}, False),
+            (False, None, False),
+        ):
+            async def bridge(knows=knows, data=data):
+                obj._bridge_knows_device = knows
+                return data
+
+            obj._fetch_bridge = bridge
+            obj._cloud_retry_at = 0.0
+            with self.subTest(knows=knows, data=data):
+                try:
+                    await obj._async_update_data()
+                except Exception:
+                    pass  # unknown device during cloud pause: update fails, as before
+                self.assertIs(request_policy.quiet, quiet)
 
     async def test_stale_bridge_flag_from_status(self):
         coordinator = load_coordinator(PACKAGE, ROOT)

@@ -59,6 +59,9 @@ class RequestPolicy:
     def __init__(self):
         self.not_before = 0.0
         self.failures = 0
+        # Set by the coordinator while server errors are expected (device known
+        # to the Bridge is switched off); they are then logged at debug level.
+        self.quiet = False
 
     @asynccontextmanager
     async def request(self, method, *args, **kwargs):
@@ -73,8 +76,9 @@ class RequestPolicy:
                     self.failures += 1
                     pause = max(error_delay(30, self.failures), delay or 0)
                     self.not_before = monotonic() + pause
-                    _LOGGER.warning("MySpeidel answered HTTP %s for %s, pausing requests for %.0f s",
-                                    status, _endpoint(args), pause)
+                    _LOGGER.log(logging.DEBUG if self.quiet else logging.WARNING,
+                                "MySpeidel answered HTTP %s for %s, pausing requests for %.0f s",
+                                status, _endpoint(args), pause)
                     raise RetryLater(self.not_before)
                 self.failures = 0
                 yield response

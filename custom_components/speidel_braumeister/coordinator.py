@@ -292,6 +292,11 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         
         # PRIORITY 1: local Braumeister Bridge app (if installed and receiving)
         bridge_data = await self._fetch_bridge()
+        # A device known to the Bridge that sends nothing is switched off. MySpeidel
+        # then answers with server errors; they are expected and not worth a warning.
+        policy = getattr(self._api, "request_policy", None)
+        if policy is not None:
+            policy.quiet = self._bridge_knows_device and not bridge_data
         if bridge_data:
             _LOGGER.debug("Got data via Braumeister Bridge")
             result.update(bridge_data)
