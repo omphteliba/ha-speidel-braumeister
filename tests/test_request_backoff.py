@@ -156,6 +156,22 @@ class RequestTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(session.calls, 1)
 
 
+def load_real_api():
+    """The actual api.py with stubbed data models (no Pydantic/HA needed; parsing isn't reached)."""
+    models = module(
+        "models",
+        **{name: object for name in ["AuthResponse", "OnOffStatus", "ProcessStatus"]},
+        ConnectionStatus=types.SimpleNamespace(OFFLINE="offline"),
+        DeviceDataResult=lambda **kw: types.SimpleNamespace(**kw),
+    )
+    const = module("const", API_BASE_URL="https://example.invalid", WEB_API_BASE_URL="https://example.invalid")
+    spec = importlib.util.spec_from_file_location(f"{PACKAGE}.real_api_test", ROOT / "api.py")
+    api = importlib.util.module_from_spec(spec)
+    with patch.dict(sys.modules, {f"{PACKAGE}.models": models, f"{PACKAGE}.const": const}):
+        spec.loader.exec_module(api)
+    return api
+
+
 class FallbackClientTests(unittest.IsolatedAsyncioTestCase):
     async def test_legacy_xhr_stops_on_429(self):
         legacy = importlib.import_module(f"{PACKAGE}.xhr_client")
@@ -167,26 +183,7 @@ class FallbackClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.calls, 1)
 
     async def test_cloud_auth_and_get_stop_on_503(self):
-        # Use actual API implementation, stubbing data models to avoid requiring
-        # Pydantic/HA for these HTTP-policy tests (response parsing isn't reached).
-        import sys
-
-        names = [
-            "AuthResponse",
-            "OnOffStatus",
-            "ProcessStatus",
-        ]
-        models = module(
-            "models",
-            **{name: object for name in names},
-            ConnectionStatus=types.SimpleNamespace(OFFLINE="offline"),
-            DeviceDataResult=lambda **kw: types.SimpleNamespace(**kw),
-        )
-        const = module("const", API_BASE_URL="https://example.invalid", WEB_API_BASE_URL="https://example.invalid")
-        spec = importlib.util.spec_from_file_location(f"{PACKAGE}.real_api_test", ROOT / "api.py")
-        api = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {f"{PACKAGE}.models": models, f"{PACKAGE}.const": const}):
-            spec.loader.exec_module(api)
+        api = load_real_api()
         for operation in ["auth", "get", "web", "fallback"]:
             session = Session(503, {"Retry-After": "120"})
             client = api.SpeidelBraumeisterAPI("", "", session)
@@ -213,6 +210,26 @@ class FallbackClientTests(unittest.IsolatedAsyncioTestCase):
                 else:
                     self.assertEqual(session.calls, 1)
 
+
+    async def test_legacy_fallback_warns_once_per_source(self):
+        """A legacy source that delivers data is logged once, as a removal candidate."""
+        api = load_real_api()
+        client = api.SpeidelBraumeisterAPI("", "", Session())
+
+        def parsed(data, result):
+            result.temperature = data["temperature"]
+            return result
+
+        client._get_xhr_client = lambda: types.SimpleNamespace(
+            get_device_status=AsyncMock(return_value={"temperature": 52.0})
+        )
+        client._parse_xhr_data = parsed
+        with self.assertLogs(api._LOGGER, "WARNING") as logs:
+            for _ in range(3):
+                self.assertEqual((await client.get_latest_data("TEST")).data_source, "xhr")
+            api._LOGGER.warning("end")
+        legacy = [line for line in logs.output if "legacy 'xhr' fallback" in line]
+        self.assertEqual(len(legacy), 1)
 
 def load_coordinator(package, root):
     import importlib

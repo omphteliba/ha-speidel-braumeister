@@ -117,6 +117,8 @@ class SpeidelBraumeisterAPI:
         
         # XHR client for web interface polling
         self._xhr_client: Optional[SpeidelXHRClient] = None
+        # Legacy sources that delivered data, each logged once (removal candidates)
+        self._legacy_sources_seen: set[str] = set()
 
     async def __aenter__(self) -> "SpeidelBraumeisterAPI":
         """Async context manager entry."""
@@ -145,6 +147,23 @@ class SpeidelBraumeisterAPI:
             )
         self._xhr_client.request_policy = self.request_policy
         return self._xhr_client
+
+    def _note_legacy_source(self, source: str) -> None:
+        """Log once per source that a legacy fallback delivered data.
+
+        These paths are only reached when the Bridge, XHR polling and the
+        timeseries API have no data. They are candidates for removal, so a
+        hit should be reported.
+        """
+        if source in self._legacy_sources_seen:
+            return
+        self._legacy_sources_seen.add(source)
+        _LOGGER.warning(
+            "Device data came from the legacy '%s' fallback. This path is planned "
+            "for removal; please report this with the diagnostics at "
+            "https://github.com/omphteliba/ha-speidel-braumeister/issues",
+            source,
+        )
 
     async def close(self) -> None:
         """Close the aiohttp session if we own it."""
@@ -337,6 +356,7 @@ class SpeidelBraumeisterAPI:
                 if result.temperature is not None:
                     result.data_source = "xhr"
                     _LOGGER.info("Got data via XHR: temp=%s", result.temperature)
+                    self._note_legacy_source("xhr")
                     return result
                     
         except PollingError:
@@ -352,6 +372,7 @@ class SpeidelBraumeisterAPI:
                 if result.temperature is not None:
                     result.data_source = "web_api"
                     _LOGGER.info("Got data via Web API: temp=%s", result.temperature)
+                    self._note_legacy_source("web_api")
                     return result
                     
         except PollingError:
@@ -365,6 +386,8 @@ class SpeidelBraumeisterAPI:
             if cloud_data:
                 result = self._parse_cloud_data(cloud_data, result)
                 result.data_source = "cloud_api"
+                if result.temperature is not None:
+                    self._note_legacy_source("cloud_api")
                 
         except SpeidelPaymentRequiredError:
             _LOGGER.warning("Cloud API requires subscription")
