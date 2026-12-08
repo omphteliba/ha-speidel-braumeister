@@ -175,9 +175,6 @@ class FallbackClientTests(unittest.IsolatedAsyncioTestCase):
             "AuthResponse",
             "OnOffStatus",
             "ProcessStatus",
-            "AccountRecipe",
-            "RecipeSlot",
-            "BrewingProcess",
         ]
         models = module(
             "models",
