@@ -44,7 +44,6 @@ def build_diagnostics(coordinator: Any, entry_data: dict[str, Any], version: str
     """Collect the coordinator state; separate from HA for testing."""
     data = dict(coordinator.data or {})
     api = getattr(coordinator, "api", None)
-    mqtt = getattr(coordinator, "mqtt_client", None)
     machine = str(entry_data.get(CONF_MACHINE_UUID, ""))
     result = {
         "integration_version": version,
@@ -64,10 +63,6 @@ def build_diagnostics(coordinator: Any, entry_data: dict[str, Any], version: str
             "payment_required": getattr(api, "payment_required", None),
             "timeseries": getattr(coordinator, "cloud_series", None),
         },
-        "mqtt": {
-            "connected": getattr(mqtt, "connected", None),
-            "latest_data": getattr(mqtt, "latest_data", None),
-        } if mqtt else None,
         "data": data,
     }
     return _scrub(async_redact_data(result, TO_REDACT))

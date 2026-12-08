@@ -547,12 +547,3 @@ class DeviceDataResult(BaseModel):
     def progress_percent(self) -> int:
         """Get progress as integer percentage."""
         return int(self.progress or 0)
-    
-    def merge_mqtt_data(self, mqtt_data: dict[str, Any]) -> "DeviceDataResult":
-        """Merge MQTT data into this result (MQTT takes precedence)."""
-        return DeviceDataResult.model_validate({
-            **self.model_dump(),
-            **mqtt_data,
-            "connection_status": ConnectionStatus.ONLINE,
-            "data_source": "mqtt" if mqtt_data else self.data_source,
-        })

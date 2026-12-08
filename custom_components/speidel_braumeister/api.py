@@ -20,9 +20,6 @@ from .models import (
     AuthResponse,
     ConnectionStatus,
     DeviceDataResult,
-    DeviceStatusControl,
-    Machine,
-    MachineList,
     OnOffStatus,
     ProcessStatus,
 )
@@ -302,46 +299,6 @@ class SpeidelBraumeisterAPI:
                 return json.loads(text)
             except json.JSONDecodeError:
                 return {"raw_response": text}
-
-    # =========================================================================
-    # MACHINE METHODS
-    # =========================================================================
-
-    async def get_machines(self) -> list[Machine]:
-        """Get all machines for the authenticated account.
-        
-        Returns:
-            List of Machine objects
-        """
-        try:
-            data = await self._request("GET", "/account/machines")
-            result = MachineList.model_validate(data)
-            _LOGGER.info("Found %d machines", len(result.machines))
-            return result.machines
-        except SpeidelApiError as err:
-            _LOGGER.warning("Could not get machines: %s", err)
-            return []
-
-    async def get_machine_status(self, machine_uuid: str) -> DeviceStatusControl:
-        """Get real-time status for a machine.
-        
-        Args:
-            machine_uuid: Machine UUID (supports multiple formats)
-            
-        Returns:
-            DeviceStatusControl with current status
-        """
-        for uuid_variant in self._get_uuid_variants(machine_uuid):
-            try:
-                data = await self._request(
-                    "GET", 
-                    f"/machine/{uuid_variant}/status"
-                )
-                return DeviceStatusControl.model_validate(data)
-            except SpeidelInvalidUUIDError:
-                continue
-        
-        return DeviceStatusControl(connection_status=ConnectionStatus.INVALID_UUID)
 
     # =========================================================================
     # DEVICE DATA (MAIN METHOD)

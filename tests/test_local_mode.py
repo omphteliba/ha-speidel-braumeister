@@ -15,7 +15,6 @@ async def test_local_mode_never_uses_cloud_even_when_bridge_is_missing(bridge):
     obj = module.SpeidelBraumeisterDataCoordinator(None, api, 'TEST', 30, local_only=True)
     obj.web_auth = SimpleNamespace(get_device_info=fail, get_device_status=fail)
     obj._fetch_bridge = AsyncMock(return_value=bridge)
-    obj._mqtt_data = {'temperature': 999}
     result = await obj._fetch_data()
     assert obj.update_interval == timedelta(seconds=5)
     assert result['data_source'] == 'bridge'

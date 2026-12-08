@@ -118,7 +118,6 @@ def test_diagnostics_hide_account_data_and_ids():
               "data_source": "bridge", "bm_stat": "V1;0004A30B003D70F4;1;0X10:00;sig;sig"},
         last_update_success=True,
         api=SimpleNamespace(has_subscription=False, payment_required=False),
-        mqtt_client=None,
         cloud_series={"uuid": "323", "status": {"process (combined ID)": 404}, **series()},
     )
     entry = {"username": "brewer@example.com", "password": "secret", "machine_uuid": "0004A30B003D70F4.323"}

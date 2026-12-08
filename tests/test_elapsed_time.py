@@ -102,11 +102,7 @@ async def test_hop_alarm_keeps_device_boil_timer():
         assert result['alarm'] == ('hop_addition' if code == 3080 else None)
 
 
-def test_offline_and_mqtt_clear_old_phase_timer():
+def test_offline_clears_old_phase_timer():
     module = load_coordinator('protocol_tests', None)
     obj = module.SpeidelBraumeisterDataCoordinator(None, None, 'TEST')
     assert obj._get_offline_result()['elapsed_time'] is None
-    obj.data = {'elapsed_time': 120, 'connection_status': 'online'}
-    obj.async_set_updated_data = lambda data: setattr(obj, 'data', data)
-    obj.update_from_mqtt({'temperature': 20})
-    assert obj.data['elapsed_time'] is None

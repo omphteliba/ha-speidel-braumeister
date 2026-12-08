@@ -135,7 +135,7 @@ async def test_xhr_samples_reach_diagnostics_and_offline_clears():
         assert (await obj._async_update_data())['rtc_offset'] is None
 
 
-async def test_bridge_samples_and_mqtt_do_not_retain_diagnostics():
+async def test_bridge_samples_give_rtc_offset():
     module, obj = coordinator()
     obj._fetch_bridge = AsyncMock()
     with patch.object(module.dt_util, 'now') as clock, patch.object(module.time, 'monotonic') as mono:
@@ -145,11 +145,6 @@ async def test_bridge_samples_and_mqtt_do_not_retain_diagnostics():
             obj._fetch_bridge.return_value = sample(seconds, source='bridge')
             result = await obj._async_update_data()
         assert result['rtc_offset'] == 3
-        obj.data = result
-        obj.async_set_updated_data = lambda value: setattr(obj, 'data', value)
-        obj.update_from_mqtt({'temperature': 20})
-        assert obj.data['rtc_offset'] is None
-        assert obj.data['rtc_warning'] is None
 
 
 async def test_diagnostic_entities_registration_and_unknown_states():

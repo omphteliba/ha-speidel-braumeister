@@ -173,9 +173,6 @@ class FallbackClientTests(unittest.IsolatedAsyncioTestCase):
 
         names = [
             "AuthResponse",
-            "DeviceStatusControl",
-            "Machine",
-            "MachineList",
             "OnOffStatus",
             "ProcessStatus",
             "AccountRecipe",

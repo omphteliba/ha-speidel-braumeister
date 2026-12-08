@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from aiohttp import ClientError, ClientTimeout
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -47,9 +47,6 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.local_only = local_only
         self._api = api
         self._machine_uuid = machine_uuid
-        self._mqtt_data: dict[str, Any] = {}
-        self.mqtt_client: Optional[Any] = None
-        self._mqtt_task: Optional[Any] = None
         self.web_auth: Optional[Any] = None
         
         # Track last online time
@@ -68,29 +65,6 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Cloud API v1.0 timeseries: last raw answer (for diagnostics) and retry backoff
         self.cloud_series: Optional[dict[str, Any]] = None
         self._cloud_retry_at = 0.0
-
-    @callback
-    def update_from_mqtt(self, data: dict[str, Any]) -> None:
-        """Update data from MQTT message."""
-        _LOGGER.debug("Updating from MQTT: %s", data)
-        
-        self._mqtt_data.update(data)
-        self._last_online = datetime.now(timezone.utc).replace(microsecond=0)
-        
-        if self.data:
-            updated_data = {**self.data, **self._mqtt_data}
-        else:
-            updated_data = self._mqtt_data.copy()
-        
-        # MQTT currently has no verified device phase timer. Do not keep a
-        # previous XHR/bridge duration when the data source changes.
-        updated_data["elapsed_time"] = None
-        updated_data["connection_status"] = "online"
-        updated_data["last_online"] = self._last_online
-        # MQTT currently carries no verified RTC sample. Do not retain old evidence.
-        self._rtc_monitor.reset()
-        updated_data.update(rtc_offset=None, rtc_warning=None)
-        self.async_set_updated_data(updated_data)
 
     def _is_valid_temp(self, temp: Any) -> bool:
         """Check if temperature value is valid."""
@@ -314,16 +288,7 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Fetch data from the sources in priority order."""
         _LOGGER.debug("Starting data update for machine %s", self._machine_uuid)
         
-        result: dict[str, Any] = {} if self.local_only else self._mqtt_data.copy()
-        result["payment_required"] = False
-        result["last_online"] = self._last_online
-        
-        # If we have MQTT data, device is online
-        if self._mqtt_data and not self.local_only:
-            result["elapsed_time"] = None
-            result["connection_status"] = "online"
-            self._update_last_online(result)
-            return self._clean_data(result)
+        result: dict[str, Any] = {"payment_required": False, "last_online": self._last_online}
         
         # PRIORITY 1: local Braumeister Bridge app (if installed and receiving)
         bridge_data = await self._fetch_bridge()
@@ -446,7 +411,7 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             
             # Check if we got valid data
             if api_dict.get('temperature') is not None or api_dict.get('connection_status') == 'online':
-                result = {**api_dict, **self._mqtt_data, "payment_required": result["payment_required"]}
+                result = {**api_dict, "payment_required": result["payment_required"]}
                 self._update_last_online(result)
                 result["last_online"] = self._last_online
                 return self._clean_data(result)
