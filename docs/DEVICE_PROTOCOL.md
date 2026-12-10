@@ -372,6 +372,34 @@ Atmel's programmer). Only the readable strings were examined; nothing was execut
   `Abbruch`, `Pumpenpause` (supports the 2310 = pump pause hypothesis) and
   `Pumpe wird entlüftet` (supports `q` in the actuator flags = pump venting).
 
+### BrewControl 1.1.31 (Speidel Updater 1.2.5)
+
+In late 2026 the download page replaced the package above with
+`Speidel-Updater-1.2.5-DE-EN.zip` (one .NET updater, `Speidel-Updater.exe` dated
+2026-11-05, for the older Braumeister controller, the first-generation Gärmeister and the
+GärspundMobil2). The firmware is embedded in the program as Intel HEX text:
+`BrewControl-1-1-27.hex` (byte-identical to the image analysed above),
+`BrewControl_V1.1.31.hex` (version string `V1.1.31 Sep 16 2026`), and `CoolControl`
+1.1.5 and 1.1.6 for the Gärmeister. As before, only the readable strings were compared;
+nothing was executed or flashed.
+
+- **Unchanged:** server `api2.myspeidel.com`, `POST /braumeister/connect`, the `bm_stat=`
+  and `rz=` fields, the firmware check on `firmware.myspeidel.com`, the local web server
+  paths (`/bm.txt`, `/rz.txt`, …) and all display texts. A local endpoint such as the
+  Braumeister Bridge should therefore work unchanged.
+- **New: stricter response parsing.** 1.1.31 contains `HTTP/1.`, `Transfer-Encoding:`,
+  `chunked`, `Done` and `ERROR`, none of which are in 1.1.27. The firmware now evidently
+  reads the status line and the chunked body of the server answer. The Bridge already
+  answers like the real server (chunked, `Start\r\n[…]OK\r\nDone\r\n`), see
+  [Request and response details](#request-and-response-details).
+- **New WiFi handling:** the error message `Scan error %04X` and further Redpine module
+  commands (`psk=`, `snd=`, `cls=`).
+- **Polling interval:** not visible in the strings. In an emulator test
+  ([#43](https://github.com/omphteliba/ha-speidel-braumeister/issues/43)) status and
+  recipes reached the Bridge, but a command expired with the default five-second command
+  timeout and succeeded with 90 seconds. The emulator ran much slower than real time, so
+  this may be an emulator artefact; a test on a physical device with 1.1.31 is pending.
+
 ## My Speidel Cloud API (api.cloud.myspeidel.com)
 
 Documented at <https://api.cloud.myspeidel.com/> (OpenAPI 3.0, v1.0; the
@@ -433,3 +461,5 @@ transport remains open. [How to interpret diagnostics from a newer device](NEW_D
   This needs a capture of a full brew.
 - Full `$k` key mapping, and the meaning of `$d=A`.
 - Behaviour during an alarm (e.g. hop addition, "add malt pipe").
+- Firmware 1.1.31 on a physical device: polling interval and whether Bridge commands are
+  picked up within the default timeout (see [BrewControl 1.1.31](#brewcontrol-1131-speidel-updater-125)).
