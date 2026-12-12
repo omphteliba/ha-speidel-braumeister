@@ -301,7 +301,8 @@ You need a **My Speidel account** with your Braumeister registered. The integrat
 | Braumeister 20 L with WiFi module | V1.1.27 | Works: MySpeidel cloud and Braumeister Bridge |
 | Braumeister 20 L PLUS | V1.1.27 | Works: MySpeidel cloud and Braumeister Bridge |
 | Braumeister 20 L with touchscreen controller V2 (Speidel's "Update Set – Steuerung BM20") | 2.0.4-rc.0 | Works locally: temperature, display image, live card, adding recipes |
-| Braumeister PLUS 50 L | 1.8.3 | Does not work yet (#7) |
+| Braumeister PLUS 50 L with touchscreen controller V2 | 2.0.4-rc.0 | Local display image and temperature sensor work ([owner report in #7](https://github.com/omphteliba/ha-speidel-braumeister/issues/7#issuecomment-7652699954)) |
+| Braumeister PLUS 50 L | 1.8.3-rc.0 | No data updates after setup ([earlier report in #7](https://github.com/omphteliba/ha-speidel-braumeister/issues/7#issuecomment-4207128286)) |
 | Braumeister with factory-installed touchscreen controller V2 | – | Untested |
 
 Other models and firmware versions are untested. Please report what works for yours. Does it not work? See [Helping with newer Braumeister models](docs/NEW_DEVICES.md): a diagnostics download is all we need to start.
