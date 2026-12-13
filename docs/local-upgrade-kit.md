@@ -4,6 +4,8 @@ Home Assistant reads the display and kettle temperature directly over local HTTP
 
 We tested a 20 L Braumeister retrofitted with Speidel’s upgrade set, **Update Set - Steuerung BM20**, part **00092**. The set includes the **Braumeistersteuerung V2**. The controller ran firmware **2.0.4-rc.0**. [Speidel product page](https://shop.speidels-braumeister.de/de/zubehoer/ersatzteile-braumeister/update-set-steuerung-bm20).
 
+Speidel sells the upgrade set for other kettle sizes too: **Update Set - Steuerung BM10**, **Update Set - Steuerung BM20**, and **Update Set - Steuerung für BM50** with one or two pumps ([Speidel spare parts](https://shop.speidels-braumeister.de/de/zubehoer/ersatzteile-braumeister)). Only the BM20 set has been tested so far.
+
 A [Braumeister PLUS 50 L owner](https://github.com/omphteliba/ha-speidel-braumeister/issues/7#issuecomment-7652699954) also confirmed that the local display image and temperature sensor work on **2.0.4-rc.0**. The report does not specify whether the V2 controller was factory-installed or retrofitted.
 
 ## Connect the controller
