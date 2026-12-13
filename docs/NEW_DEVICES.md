@@ -6,8 +6,9 @@ versions, so we can only say what has been tested:
 - **Works:** Braumeister 20 L with WiFi module and Braumeister 20 L PLUS, both with
   firmware `V1.1.27 Sep 12 2018`. These devices talk to `api2.myspeidel.com`.
 - **Tested locally over HTTPS:** Braumeister 20 L retrofitted with the touchscreen controller V2, firmware `2.0.4-rc.0`. Home Assistant reads the display and kettle temperature. [Tested hardware and setup](local-upgrade-kit.md).
-- **Does not work yet:** Braumeister PLUS 50 L with firmware `1.8.3-rc.0` (issue #7).
-  The controller's connection to the cloud is still an open question.
+- **Braumeister PLUS 50 L:** On firmware `2.0.4-rc.0`, the [owner confirmed](https://github.com/omphteliba/ha-speidel-braumeister/issues/7#issuecomment-7652699954) that Home Assistant shows the local V2 display image and reads the kettle temperature from it.
+  Remote control, recipe uploads and MySpeidel cloud access remain unconfirmed for this model.
+  The same owner previously reported no data updates on [firmware `1.8.3-rc.0`](https://github.com/omphteliba/ha-speidel-braumeister/issues/7#issuecomment-4207128286).
 - **Everything else:** unknown.
 
 If the integration shows no data for your Braumeister, the steps below help us find out
