@@ -4,9 +4,7 @@ rules:
   appropriate-polling: done
   brands: done
   common-modules: done
-  config-flow-test-coverage:
-    status: todo
-    comment: Config flow tests exist in tests_ha/test_config_flow.py; coverage is not measured yet.
+  config-flow-test-coverage: done
   config-flow: done
   dependency-transparency: done
   docs-actions: done
@@ -33,7 +31,10 @@ rules:
   reauthentication-flow: done
   test-coverage:
     status: todo
-    comment: Tests exist for the integration and the Bridge; coverage is not measured yet.
+    comment: >-
+      74 % of the integration is covered (December 2026); the config flow is at
+      100 %. The cloud and web clients (api.py, web_auth.py, xhr_client.py) are
+      the largest gap.
 
   # Gold
   devices: done

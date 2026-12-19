@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README: *Community Projects* with the ESPHome displays, display card, Alexa skill and SwitchBot remote that DanielP-1337 built on this integration (#45)
 - *Next Hop Addition* sensor: minutes until the next hop addition while boiling, calculated from the recipe on the device and the boil timer, with the addition's number (e.g. 2 of 2) as attributes. Lets an automation remind you a few minutes before each addition
 - Repair issue under Settings → System → Repairs while the Braumeister's clock is off (**Check RTC**); it disappears once the clock is within 5 minutes again (quality scale Gold: repair issues)
-- `quality_scale.yaml` with the status of every quality scale rule
+- `quality_scale.yaml` with the status of every quality scale rule; all Bronze rules are done, including full test coverage of the config flow
 - Braumeister Bridge: cloud forwarding, local control permissions and recipe uploads can be set per Braumeister in `device_settings`, so one Bridge can keep one kettle local while another keeps using MySpeidel. Each device has its own pending action and upload (thanks to DanielP-1337, #42)
 
 ### Changed
