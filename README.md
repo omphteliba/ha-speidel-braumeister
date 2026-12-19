@@ -398,6 +398,17 @@ logger:
     custom_components.speidel_braumeister: debug
 ```
 
+## Community Projects
+
+Projects by other Braumeister owners that build on this integration. They are maintained by their authors, not here.
+
+- [ESPHome/LVGL displays](https://github.com/DanielP-1337/crowpanel-home-assistant) by DanielP-1337: a 7″ CrowPanel touchscreen and a 2.1″ rotary display for the Braumeister, using [Braumeister Local Menu](https://github.com/DanielP-1337/braumeister-menu-companion) and the Bridge for menu control (#45)
+- [Braumeister display card](https://github.com/DanielP-1337/braumeister-display-card) by DanielP-1337: a multilingual dashboard card, e.g. for a wall tablet (#35)
+- [Alexa skill](https://github.com/DanielP-1337/braumeister-alexa-skill) by DanielP-1337: read-only status by voice, in German (#27)
+- [SwitchBot Universal Remote, local](https://github.com/DanielP-1337/homeassistant-switchbot-universal-remote-local) by DanielP-1337: a Bluetooth remote with four keys for the Braumeister's display buttons (#36)
+
+Built something yourself? Tell us in an issue.
+
 ## Contributing
 
 Contributions are welcome! Please read our contributing guidelines before submitting a pull request.
