@@ -401,6 +401,34 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(await obj._fetch_bridge())
             self.assertIs(obj._bridge_knows_device, known)
 
+    async def test_short_bridge_outage_keeps_device_known(self):
+        """A single Bridge timeout must not turn a switched-off device into an update failure."""
+        coordinator = load_coordinator(PACKAGE, ROOT)
+        obj = coordinator.SpeidelBraumeisterDataCoordinator(None, None, "ABC.1")
+
+        class Response:
+            status = 200
+
+            async def json(self):
+                return {"now": 1000, "devices": [{"device_id": "abc", "bm_stat": "x", "bm_stat_received": 0}]}
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *exc):
+                return False
+
+        def timeout(*args, **kwargs):
+            raise asyncio.TimeoutError()
+
+        ok = types.SimpleNamespace(get=lambda *a, **k: Response())
+        down = types.SimpleNamespace(get=timeout)
+        for session, known in ((ok, True), (down, True), (down, True), (ok, True),
+                               (down, True), (down, True), (down, False), (ok, True)):
+            with patch.object(coordinator, "async_get_clientsession", lambda hass, s=session: s):
+                self.assertIsNone(await obj._fetch_bridge())
+            self.assertIs(obj._bridge_knows_device, known)
+
     async def test_bridge_stays_live_during_cloud_cooldown(self):
         coordinator = load_coordinator(PACKAGE, ROOT)
         obj = coordinator.SpeidelBraumeisterDataCoordinator(None, None, "TEST")

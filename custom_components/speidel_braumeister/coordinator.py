@@ -22,6 +22,10 @@ from .rtc_monitor import RTCMonitor
 
 _LOGGER = logging.getLogger(__name__)
 
+# Failed Bridge requests in a row before a device known to the Bridge is no longer
+# treated as switched off (about 90 s at the default interval)
+BRIDGE_FAILURES_BEFORE_FORGET = 3
+
 # Invalid values that indicate "no real data"
 INVALID_TEMPS = {-1000, -999, -1, None}
 
@@ -62,6 +66,8 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._bridge_seen: Optional[float] = None
         # The Bridge has received messages from this device before (it sends via the Bridge)
         self._bridge_knows_device = False
+        # Failed Bridge requests in a row; a single timeout does not clear the flag above
+        self._bridge_failures = 0
         # Cloud API v1.0 timeseries: last raw answer (for diagnostics) and retry backoff
         self.cloud_series: Optional[dict[str, Any]] = None
         self._cloud_retry_at = 0.0
@@ -232,9 +238,12 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     return None
                 status = await response.json()
         except (ClientError, asyncio.TimeoutError, ValueError) as err:
-            _LOGGER.debug("Braumeister Bridge not reachable: %s", err)
-            self._bridge_knows_device = False
+            _LOGGER.debug("Braumeister Bridge not reachable: %s", str(err) or type(err).__name__)
+            self._bridge_failures += 1
+            if self._bridge_failures >= BRIDGE_FAILURES_BEFORE_FORGET:
+                self._bridge_knows_device = False
             return None
+        self._bridge_failures = 0
         self._bridge_knows_device = any(
             device.get("device_id", "").lower() == device_id.lower() and device.get("bm_stat")
             for device in status.get("devices", [])
