@@ -63,7 +63,7 @@ Payload is 19 fields separated by `X`:
 | 9 | `0`…`4` | **Recipe slot of the running program** (`0` for Weizen, `2` for the test recipe). Briefly `4` after entering manual mode, so only meaningful during a program |
 | 10 | `0`…`5` | **Index of the current rest** (0 = first rest, also during mash-in), counted up when the next rest starts (`2810`). After the last rest it is `5` until the end of the program (seen in a full brew with five rests, 2026-12-19) |
 | 11 | `0`, `1`, `2`, `-1` | **Hop additions done**: counts up when a hop addition is confirmed (`3080` → `3070`); `-1` when all are done or at the end of the program (`3450`). In a full brew with two additions: `0` → `1` → `2` → `-1` |
-| 12 | `0`…`318` | Unknown, counts up during a program, about once per minute (0.8–1.1 per minute over a whole 5.5-hour brew, also while boiling; an earlier short test suggested about 3 per minute). Not minutes since start exactly; resets to `0` after the program |
+| 12 | `0`…`318` | **Program progress**, `318` = 100 % (MySpeidel's web display computes `a[12] / 318 * 100`). Not linear in time: in a 5.5-hour brew it rose by 0.8–1.1 per minute and reached `314` at "brew finished"; resets to `0` after the program |
 | 13 | `EMSR`, `APHT`, `ADUS`, `A000`, `A00F`, `A00S`, `000S` | **Labels of the four display buttons**, one character per button from left to right; `0` = no button. `E`instellungen (settings), `M`anuell, Brau`s`tart, `R`ezept in the main menu; `A`bbrechen (cancel), `P`ump, `H`eater, `T`emperature in manual mode; `D`own, `U`p, `S`elect. A key command `$k=n` presses button n |
 | 14 | `ph`, `Ph`, `pH`, `PH`, `qh`, `qH`, `Pi`, `pi` | **Actuator flags**, as read by MySpeidel's own web display (`parseStatus`/`updateScreen` in `bm_controll.min.js`): 1st char pump, 2nd char heater. `P`/`H` = active, `q`/`i` = shown as inactive, `p`/`h` = unmarked. The parser maps `q`/`i` to off. `q` appears during the boil, `i` near the target temperature |
 | 15 | `000`, `010`, `0D0`, `00T`, `120` | **Alarm indicator** (middle character): `1` = alarm (mash-in temperature reached, rest end, brew finished), `D` = remove lid (from 99 °C while heating to boil). `00T` while editing the manual-mode target temperature, `120` together with `A00F` |
@@ -457,8 +457,10 @@ transport remains open. [How to interpret diagnostics from a newer device](NEW_D
 ## Open questions
 
 - Does the device resolve the hostname via DNS or use a hard-coded IP?
-- Meaning of fields 12 and 16, and confirmation of field 18 (a capture of every message
-  during a boil, not only state changes, would show whether it counts down).
+- Meaning of field 16, and confirmation of field 18 (a capture of every message during a
+  boil, not only state changes, would show whether it counts down). The *Next Hop Addition*
+  sensor does not use field 18; it calculates from the recipe and the boil timer, and
+  matched field 18 + 1 in the full brew.
 - Full `$k` key mapping, and the meaning of `$d=A`.
 - Behaviour during an alarm (e.g. hop addition, "add malt pipe").
 - Firmware 1.1.31 on a physical device: polling interval and whether Bridge commands are
