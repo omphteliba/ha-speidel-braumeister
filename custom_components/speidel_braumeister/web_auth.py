@@ -18,6 +18,34 @@ from .request_policy import PollingError, RequestPolicy
 
 _LOGGER = logging.getLogger(__name__)
 
+UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+
+
+def normalize_recipe_name(name: Optional[str]) -> str:
+    """Compare recipe names as the device stores them: no umlauts, any case and spacing."""
+    return " ".join((name or "").casefold().translate(UMLAUTS).split())
+
+
+def match_account_recipe(device_name: Optional[str], account_recipes: dict[int, dict]) -> Optional[int]:
+    """Account recipe ID for a device recipe name, or None.
+
+    The device keeps names of up to 14 characters with umlauts written out
+    ("Muenchner Dunk" for "Münchner Dunkel"). Matching priority:
+    1. Same name
+    2. Account name contains the device name (device name truncated)
+    3. Device name contains the account name
+    """
+    device = normalize_recipe_name(device_name)
+    if not device:
+        return None
+    names = {account_id: normalize_recipe_name(data.get("name")) for account_id, data in account_recipes.items()}
+    for matches in (lambda a: a == device, lambda a: device in a, lambda a: a and a in device):
+        for account_id, account in names.items():
+            if matches(account):
+                return account_id
+    return None
+
+
 WEB_BASE_URL = "https://www.myspeidel.com"
 LOGIN_URL = f"{WEB_BASE_URL}/auth/login"
 
@@ -534,57 +562,22 @@ class SpeidelWebAuth:
         return self._device_recipes
 
     def _build_recipe_mapping(self) -> None:
-        """Build mapping from device slot to account recipe ID by matching names.
-        
-        Matching priority:
-        1. Exact match (case-insensitive)
-        2. Account name contains device name (e.g., "Low Rider Pale" in "Low Rider Pale Ale")
-        3. Device name contains account name
-        """
+        """Build mapping from device slot to account recipe ID by matching names."""
         self._recipe_mapping = {}
-        
         for slot, device_name in self._device_recipes.items():
-            normalized_device_name = device_name.lower().strip()
-            
-            # Priority 1: Exact match
-            for account_id, account_data in self._account_recipes.items():
-                account_name = account_data.get('name', '').lower().strip()
-                
-                if normalized_device_name == account_name:
-                    self._recipe_mapping[slot] = account_id
-                    _LOGGER.debug("Exact match: device slot %d '%s' to account recipe %d",
-                                 slot, device_name, account_id)
-                    break
-            
-            if slot in self._recipe_mapping:
-                continue
-            
-            # Priority 2: Account name contains device name (device name truncated)
-            for account_id, account_data in self._account_recipes.items():
-                account_name = account_data.get('name', '').lower().strip()
-                
-                if normalized_device_name in account_name:
-                    self._recipe_mapping[slot] = account_id
-                    _LOGGER.debug("Partial match (device in account): device slot %d '%s' to account recipe %d '%s'",
-                                 slot, device_name, account_id, account_data.get('name'))
-                    break
-            
-            if slot in self._recipe_mapping:
-                continue
-            
-            # Priority 3: Device name contains account name
-            for account_id, account_data in self._account_recipes.items():
-                account_name = account_data.get('name', '').lower().strip()
-                
-                if account_name and account_name in normalized_device_name:
-                    self._recipe_mapping[slot] = account_id
-                    _LOGGER.debug("Partial match (account in device): device slot %d '%s' to account recipe %d '%s'",
-                                 slot, device_name, account_id, account_data.get('name'))
-                    break
-        
+            account_id = match_account_recipe(device_name, self._account_recipes)
+            if account_id is not None:
+                self._recipe_mapping[slot] = account_id
+                _LOGGER.debug("Matched device slot %d '%s' to account recipe %d '%s'", slot, device_name,
+                              account_id, self._account_recipes[account_id].get("name"))
         _LOGGER.info("Built recipe mapping: %d of %d device recipes matched to account",
                     len(self._recipe_mapping), len(self._device_recipes))
-    
+
+    def account_name_for(self, device_name: Optional[str]) -> Optional[str]:
+        """Account recipe name for a device recipe name, from the account recipes loaded earlier."""
+        account_id = match_account_recipe(device_name, self._account_recipes)
+        return self._account_recipes[account_id].get("name") if account_id is not None else None
+
     def get_matched_recipe_info(self, slot: int) -> dict[str, Any]:
         """Get full recipe info for a device slot, including account data if matched.
         

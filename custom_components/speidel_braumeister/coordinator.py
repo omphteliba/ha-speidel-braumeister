@@ -261,6 +261,17 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.debug("Braumeister Bridge reachable, but no fresh data for %s", device_id)
         return data
 
+    def _account_brew_name(self, device_name: Optional[str]) -> Optional[str]:
+        """The account recipe name for the device's short recipe name, if it is known.
+
+        The Bridge only knows the device name ("Muenchner Dunk"); the account name
+        ("Münchner Dunkel") otherwise appears only while MySpeidel's step text is
+        available. Uses the account recipes loaded at login, also during a cloud pause.
+        """
+        lookup = getattr(self.web_auth, "account_name_for", None) if self.web_auth else None
+        name = lookup(device_name) if callable(lookup) and device_name else None
+        return name if isinstance(name, str) and name else device_name
+
     async def _add_web_texts(self, result: dict[str, Any]) -> None:
         """Add optional web metadata without overwriting the local step text.
 
@@ -317,6 +328,7 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             result.update(bridge_data)
             result["connection_status"] = "online"
             result["data_source"] = "bridge"
+            result["brew_name"] = self._account_brew_name(result.get("brew_name"))
             if not self.local_only:
                 await self._add_web_texts(result)
             _LOGGER.debug(
