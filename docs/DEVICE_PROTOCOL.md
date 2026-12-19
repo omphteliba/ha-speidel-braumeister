@@ -61,15 +61,15 @@ Payload is 19 fields separated by `X`:
 | 7 | `0`…`167` | **Seconds since the current state was entered**, resets on state change |
 | 8 | `0`…`9` | Number of recipes on the device (up to 9; seen with 6). Dropped to 0 after `$d=A`, then counted up by one per `$rz` |
 | 9 | `0`…`4` | **Recipe slot of the running program** (`0` for Weizen, `2` for the test recipe). Briefly `4` after entering manual mode, so only meaningful during a program |
-| 10 | `0`, `5` | Unknown; became `5` at rest end and stayed until the end |
-| 11 | `0`, `-1` | *Hypothesis:* hop addition state; changed from `0` to `-1` at the hop addition 10 min before the end of the boil |
-| 12 | `0`…`318` | Unknown, counts up during a program (about 3 per minute while boiling) |
+| 10 | `0`…`5` | **Index of the current rest** (0 = first rest, also during mash-in), counted up when the next rest starts (`2810`). After the last rest it is `5` until the end of the program (seen in a full brew with five rests, 2026-12-19) |
+| 11 | `0`, `1`, `2`, `-1` | **Hop additions done**: counts up when a hop addition is confirmed (`3080` → `3070`); `-1` when all are done or at the end of the program (`3450`). In a full brew with two additions: `0` → `1` → `2` → `-1` |
+| 12 | `0`…`318` | Unknown, counts up during a program, about once per minute (0.8–1.1 per minute over a whole 5.5-hour brew, also while boiling; an earlier short test suggested about 3 per minute). Not minutes since start exactly; resets to `0` after the program |
 | 13 | `EMSR`, `APHT`, `ADUS`, `A000`, `A00F`, `A00S`, `000S` | **Labels of the four display buttons**, one character per button from left to right; `0` = no button. `E`instellungen (settings), `M`anuell, Brau`s`tart, `R`ezept in the main menu; `A`bbrechen (cancel), `P`ump, `H`eater, `T`emperature in manual mode; `D`own, `U`p, `S`elect. A key command `$k=n` presses button n |
 | 14 | `ph`, `Ph`, `pH`, `PH`, `qh`, `qH`, `Pi`, `pi` | **Actuator flags**, as read by MySpeidel's own web display (`parseStatus`/`updateScreen` in `bm_controll.min.js`): 1st char pump, 2nd char heater. `P`/`H` = active, `q`/`i` = shown as inactive, `p`/`h` = unmarked. The parser maps `q`/`i` to off. `q` appears during the boil, `i` near the target temperature |
 | 15 | `000`, `010`, `0D0`, `00T`, `120` | **Alarm indicator** (middle character): `1` = alarm (mash-in temperature reached, rest end, brew finished), `D` = remove lid (from 99 °C while heating to boil). `00T` while editing the manual-mode target temperature, `120` together with `A00F` |
 | 16 | `0` | Unknown |
 | 17 | `0`, `46800`…`1`, `14` | **Delayed start: remaining seconds** while in `2120` (counts down once per second, `0` otherwise). The delay is chosen in 30-minute steps; the countdown does not survive a power cut. Seen as `14` once at the start of a boil (meaning unknown there) |
-| 18 | `0` | Unknown |
+| 18 | `0`, `9`, `39`, `19`, `65535` | *Hypothesis:* **minutes until the next hop addition, or until the end of the boil** after the last one. Seen only at state changes in a 70-min boil with additions after 10 and 50 min: `9` at the start of the boil, `65535` (−1) during each hop alarm, `39` after the first and `19` after the second addition, `0` at the end. `0` outside the boil |
 
 #### State codes (field 3) — *hypotheses*
 
@@ -80,9 +80,9 @@ Payload is 19 fields separated by `X`:
 | `4006` | `APHT` | Manual mode, target 38.0 °C, pump toggled here |
 | `4007` | `ADUS` | Manual mode, editing target temperature (38.0 → 39.0) |
 | `6010` | `ADUS` | Some sub-menu, entered with `$k=4`, left with `$k=1` |
-| `2300` | `A000` | Program started, heating to mash-in (target 40.0 °C), pump cycling |
+| `2300` | `A000` | Program started, **pump venting** ("Pumpe wird entlüftet"): alternates with `2310` every 4–5 s for about 50 s, pump on in `2300`, then `2410` |
 | `2301` | `A000` | Program, briefly before returning to 101 |
-| `2310` | `A000` | Alternates with 2300 (*hypothesis:* pump pause) |
+| `2310` | `A000` | Pump-off half of the venting cycle (alternates with `2300`, pump flag `p`). Not a pump pause: pump pauses during rests keep `2820` |
 | `2410` | `A000` | Heating to mash-in (pump + heater on) |
 | `2510` | `A00S` | **Alarm:** mash-in temperature reached; web step text "… – Einmaischen Temp. erreicht" |
 | `2610` | `A00S` | Mash-in temperature reached, waiting for the user to add the malt (seen without beep) |
@@ -91,7 +91,7 @@ Payload is 19 fields separated by `X`:
 | `2120` | `A00S` | **Delayed start counting down** (field 17 = seconds left), pump and heater off. Cancel returns to `101`; Select starts at once (`2300`). The countdown did not survive a power cut |
 | `2705` | `ADUS` | "Malz eingefüllt?" (malt added?) after `2610`; Up/Down have no visible effect. Confirming goes to the first rest (`2810`) |
 | `2800` | `A00S` | About 2 s at the change to the next rest (new target and duration set), then `2810` |
-| `2801` | `A00S` | About 3 s during a rest with the pump off (`qi`) (*hypothesis:* pump pause), then back to `2820` |
+| `2801` | `A00S` | About 3 s at the **end of a pump pause**, then back to `2820` with the pump on. Pump pauses come every 10 minutes and last one minute (pump flag `q`, heater `i`), during rests (`2820`) and while heating to the next rest (`2810`, where no `2801` was seen) |
 | `2810` | `A000` | Heating to the next rest (pump + heater on) |
 | `2820` | `A00S` | Holding a rest |
 | `2930`, `2960` | `A00S` | After rest end, waiting for the user (*hypothesis:* remove malt pipe). Target `0`, pump and heater off, no beep. Follows `2910` once the alarm is confirmed; after the next confirmation the device goes to `3010` |
@@ -457,8 +457,8 @@ transport remains open. [How to interpret diagnostics from a newer device](NEW_D
 ## Open questions
 
 - Does the device resolve the hostname via DNS or use a hard-coded IP?
-- Meaning of fields 0, 6, 9–12, 15–18 and of more state codes (rests, boil, hop alarms, end).
-  This needs a capture of a full brew.
+- Meaning of fields 12 and 16, and confirmation of field 18 (a capture of every message
+  during a boil, not only state changes, would show whether it counts down).
 - Full `$k` key mapping, and the meaning of `$d=A`.
 - Behaviour during an alarm (e.g. hop addition, "add malt pipe").
 - Firmware 1.1.31 on a physical device: polling interval and whether Bridge commands are
