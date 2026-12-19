@@ -15,6 +15,7 @@
       "current_phase": { "default": "mdi:format-list-bulleted-type" },
       "elapsed_time": { "default": "mdi:timer-outline" },
       "remaining_time": { "default": "mdi:timer-outline" },
+      "next_hop_addition": { "default": "mdi:hops" },
       "brew_name": { "default": "mdi:glass-mug-variant" },
       "device_type": { "default": "mdi:kettle" },
       "device_mode": { "default": "mdi:state-machine" },

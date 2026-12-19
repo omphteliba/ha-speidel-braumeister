@@ -112,6 +112,12 @@ SENSOR_TYPES: Final[tuple[SensorEntityDescription, ...]] = (
         device_class="duration",
     ),
     SensorEntityDescription(
+        key="next_hop_addition",
+        translation_key="next_hop_addition",
+        native_unit_of_measurement="min",
+        device_class="duration",
+    ),
+    SensorEntityDescription(
         key="brew_name",
         translation_key="brew_name",
     ),

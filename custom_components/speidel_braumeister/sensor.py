@@ -111,6 +111,9 @@ class SpeidelBraumeisterSensor(SpeidelBraumeisterEntity, SensorEntity):
             return data.get("current_phase") or None
         elif key == "remaining_time":
             return data.get("remaining_time")
+        elif key == "next_hop_addition":
+            hop = data.get("next_hop_addition")
+            return hop["minutes"] if hop else None
         elif key == "brew_name":
             return data.get("brew_name")
         elif key == "device_type":
@@ -168,6 +171,10 @@ class SpeidelBraumeisterSensor(SpeidelBraumeisterEntity, SensorEntity):
         
         elif key == "device_recipes":
             return {"recipes": data.get("device_recipe_details") or []}
+
+        elif key == "next_hop_addition":
+            hop = data.get("next_hop_addition") or {}
+            return {name: hop.get(name) for name in ("number", "total", "minutes_before_end")}
 
         elif key == "process_status":
             return {

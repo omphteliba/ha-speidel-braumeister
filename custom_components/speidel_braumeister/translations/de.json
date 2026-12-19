@@ -167,6 +167,14 @@
       "remaining_time": {
         "name": "Restzeit"
       },
+      "next_hop_addition": {
+        "name": "Nächste Hopfengabe",
+        "state_attributes": {
+          "number": { "name": "Hopfengabe" },
+          "total": { "name": "Hopfengaben" },
+          "minutes_before_end": { "name": "Minuten vor Kochende" }
+        }
+      },
       "brew_name": {
         "name": "Rezeptname"
       },

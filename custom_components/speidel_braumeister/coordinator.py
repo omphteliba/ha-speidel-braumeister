@@ -17,7 +17,7 @@ from .api import SpeidelBraumeisterAPI, SpeidelAuthError, SpeidelApiError, Speid
 from .request_policy import PollingError
 from .const import BRIDGE_MAX_AGE, BRIDGE_STATUS_URL, DEFAULT_SCAN_INTERVAL, DOMAIN, LOCAL_SCAN_INTERVAL
 from .cloud_timeseries import from_timeseries
-from .device_protocol import brew_name_from_step, from_bridge, recipes_from_bridge
+from .device_protocol import brew_name_from_step, from_bridge, next_hop_addition, recipes_from_bridge
 from .rtc_monitor import RTCMonitor
 
 _LOGGER = logging.getLogger(__name__)
@@ -223,7 +223,13 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.debug("Process was 'running' but no brewing indicators found, set to idle")
         elif process_status not in ("running", "paused", "finished", "aborted", "idle"):
             cleaned["process_status"] = "idle"
-        
+
+        slot = cleaned.get("recipe_slot")
+        recipe = next((r for r in self._recipes if r.get("slot") == slot), None) if slot is not None else None
+        cleaned["next_hop_addition"] = next_hop_addition(
+            recipe, cleaned.get("state_code"), cleaned.get("remaining_seconds")
+        )
+
         return cleaned
 
     async def _fetch_bridge(self) -> Optional[dict[str, Any]]:

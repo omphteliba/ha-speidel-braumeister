@@ -8,11 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- *Next Hop Addition* sensor: minutes until the next hop addition while boiling, calculated from the recipe on the device and the boil timer, with the addition's number (e.g. 2 of 2) as attributes. Lets an automation remind you a few minutes before each addition
 - Repair issue under Settings → System → Repairs while the Braumeister's clock is off (**Check RTC**); it disappears once the clock is within 5 minutes again (quality scale Gold: repair issues)
 - `quality_scale.yaml` with the status of every quality scale rule
 - Braumeister Bridge: cloud forwarding, local control permissions and recipe uploads can be set per Braumeister in `device_settings`, so one Bridge can keep one kettle local while another keeps using MySpeidel. Each device has its own pending action and upload (thanks to DanielP-1337, #42)
 
 ### Changed
+- *Remaining Time* keeps counting during a hop addition alarm instead of becoming unknown; the boil timer on the device keeps running
 - The legacy MySpeidel fallbacks (used only when the Bridge, XHR polling and the timeseries API deliver nothing) log a one-time warning when they deliver data. They are planned for removal; if you see this warning, please open an issue with the diagnostics
 
 ### Removed

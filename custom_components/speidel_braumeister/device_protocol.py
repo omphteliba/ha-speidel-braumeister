@@ -66,6 +66,7 @@ MANUAL_STATES = range(4000, 5000)
 TIMED_STATES = {
     2820,  # holding a rest
     3070,  # boiling
+    3080,  # hop addition alarm: the boil timer keeps running
 }
 
 
@@ -195,6 +196,42 @@ def recipes_from_bridge(status: dict[str, Any], device_id: str) -> Optional[list
     for device in status.get("devices", []):
         if device.get("device_id", "").lower() == device_id.lower() and device.get("rz"):
             return parse_recipes(device["rz"], is_fahrenheit(device.get("bm_stat")))
+    return None
+
+
+BOIL_STATES = (3070, 3075, 3080)  # boiling, shortly before a hop addition, hop addition alarm
+STATE_HOP_ADDITION = 3080
+
+
+def next_hop_addition(
+    recipe: Optional[dict[str, Any]], state_code: Optional[int], remaining_seconds: Optional[int]
+) -> Optional[dict[str, Any]]:
+    """The next hop addition of the running boil, from the recipe and the boil timer.
+
+    Hop additions are given in minutes before the end of the boil. Returns the minutes
+    until the next one (rounded up, 0 while its alarm is shown), its number and the total,
+    or None outside the boil and once all additions are done. Additions set earlier than
+    the boil time are skipped by the device and not counted.
+    """
+    if state_code not in BOIL_STATES or remaining_seconds is None or not recipe:
+        return None
+    boil_minutes = recipe.get("boil_minutes") or 0
+    hops = sorted((m for m in recipe.get("hop_additions") or [] if 0 < m <= boil_minutes), reverse=True)
+    if not hops:
+        return None
+
+    def addition(index: int, minutes: int) -> dict[str, Any]:
+        return {"minutes": minutes, "number": index + 1, "total": len(hops),
+                "minutes_before_end": hops[index]}
+
+    if state_code == STATE_HOP_ADDITION:
+        # The alarm is for the latest addition whose time has come; the timer keeps running
+        due = [i for i, m in enumerate(hops) if m * 60 >= remaining_seconds]
+        if due:
+            return addition(due[-1], 0)
+    for index, minutes in enumerate(hops):
+        if minutes * 60 < remaining_seconds:
+            return addition(index, -(-(remaining_seconds - minutes * 60) // 60))
     return None
 
 

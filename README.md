@@ -44,6 +44,7 @@ See [behavior, limits and hardware observations](docs/device-connection-monitor.
 | Current Phase | Current brewing phase as reported by the device in German (e.g. Einmaischen = mash-in, Rast = rest, Kochen = boil) |
 | Elapsed Step Time | Device-reported elapsed rest or boil time in seconds, including hop-addition prompts; unknown outside timed steps |
 | Remaining Time | Estimated remaining time for the current phase |
+| Next Hop Addition | Minutes until the next hop addition while boiling, from the recipe on the device and the boil timer; `0` while its alarm is shown, unknown outside the boil and after the last addition. Attributes: `number` and `total` (e.g. 2 of 2), `minutes_before_end` as set in the recipe |
 | Brew Name | Name of the current brew/recipe |
 | Device Type | Braumeister model (e.g., "Braumeister 20 Liter"); disabled by default |
 | Device Mode | Current mode as reported by the device (e.g. Automatik = automatic program, wartet = waiting); disabled by default, Process Status covers the same in fixed states |
@@ -225,6 +226,7 @@ It needs these dashboard cards from the Marketplace (or HACS): **Mushroom**, **M
 ## Use Cases
 
 - Get a push message when the Braumeister waits for you (malt, rest end, lid, hops, brew finished), see the [alarm automation](#alarms).
+- Get ready for the next hop addition: a `numeric_state` trigger on **Next Hop Addition** (e.g. below 3 minutes) can remind you to weigh the hops.
 - Follow temperature and target temperature of a brew in a dashboard or the history.
 - Keep the recipe list of the device in Home Assistant, edit it and write it back with **Upload recipes**.
 - Switch a fan or light when the boil starts, using *Process Status* and *Current Phase*.

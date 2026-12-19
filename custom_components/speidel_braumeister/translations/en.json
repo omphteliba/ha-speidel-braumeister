@@ -167,6 +167,14 @@
       "remaining_time": {
         "name": "Remaining Time"
       },
+      "next_hop_addition": {
+        "name": "Next hop addition",
+        "state_attributes": {
+          "number": { "name": "Hop addition" },
+          "total": { "name": "Hop additions" },
+          "minutes_before_end": { "name": "Minutes before end of boil" }
+        }
+      },
       "brew_name": {
         "name": "Brew Name"
       },

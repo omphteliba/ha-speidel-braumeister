@@ -37,6 +37,7 @@ auch offline. Siehe [Einrichtung und Testumfang](docs/local-bridge-mode.md).
 | Aktuelle Phase | Aktuelle Brauphase (Einmaischen, Rast, Kochen, etc.) |
 | Verstrichene Phasenzeit | Vom Gerät gemeldete vergangene Rast- oder Kochzeit in Sekunden, auch während Hopfengaben; außerhalb zeitgesteuerter Phasen unbekannt |
 | Verbleibende Zeit | Geschätzte verbleibende Zeit für die aktuelle Phase |
+| Nächste Hopfengabe | Minuten bis zur nächsten Hopfengabe während des Kochens, aus dem Rezept auf dem Gerät und dem Kochtimer; `0` solange ihr Alarm angezeigt wird, außerhalb des Kochens und nach der letzten Gabe unbekannt. Attribute: `number` und `total` (z. B. 2 von 2), `minutes_before_end` wie im Rezept |
 | Brauname | Name des aktuellen Braus/Rezepts |
 | Gerätetyp | Braumeister-Modell (z. B. "Braumeister 20 Liter"); standardmäßig deaktiviert |
 | Gerätemodus | Aktueller Modus (Automatik, wartet, etc.); standardmäßig deaktiviert, der Prozessstatus zeigt dasselbe mit festen Zuständen |
@@ -214,6 +215,7 @@ Benötigt werden diese Dashboard-Karten aus dem Marktplatz (oder HACS): **Mushro
 ## Anwendungsfälle
 
 - Eine Push-Nachricht, wenn der Braumeister auf Sie wartet (Malz, Rastende, Deckel, Hopfen, Sud fertig), siehe die [Alarm-Automation](#alarme).
+- Sich auf die nächste Hopfengabe vorbereiten: Ein `numeric_state`-Trigger auf **Nächste Hopfengabe** (z. B. unter 3 Minuten) erinnert ans Abwiegen des Hopfens.
 - Temperatur und Zieltemperatur eines Suds im Dashboard oder Verlauf verfolgen.
 - Die Rezeptliste des Geräts in Home Assistant behalten, bearbeiten und mit **Rezepte hochladen** zurückschreiben.
 - Beim Kochen einen Lüfter oder ein Licht schalten, anhand von *Prozessstatus* und *Aktuelle Phase*.
