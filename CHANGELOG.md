@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-24
+
 ### Added
 - README: *Community Projects* with the ESPHome displays, display card, Alexa skill and SwitchBot remote that DanielP-1337 built on this integration (#45)
 - *Next Hop Addition* sensor: minutes until the next hop addition while boiling, calculated from the recipe on the device and the boil timer, with the addition's number (e.g. 2 of 2) as attributes. Lets an automation remind you a few minutes before each addition

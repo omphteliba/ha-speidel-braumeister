@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0
+
 - Set cloud forwarding, local control permissions, and recipe uploads per Braumeister
   in `device_settings`. Each device inherits any options it omits and has its own pending commands and uploads (thanks to DanielP-1337, #42)
 
