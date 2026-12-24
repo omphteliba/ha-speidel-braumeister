@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- After a restart of the Braumeister Bridge (e.g. an app update) while the Braumeister is switched off, the entry no longer reports update errors and unavailable entities until the device is switched on. The Bridge keeps only the recipe list over a restart; that is now enough to know the device sends through the Bridge
+
 ## [3.5.0] - 2026-12-24
 
 ### Added

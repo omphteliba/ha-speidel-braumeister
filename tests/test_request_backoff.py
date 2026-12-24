@@ -394,6 +394,9 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         for devices, known in (
             ([{"device_id": "abc", "bm_stat": "x", "bm_stat_received": 0}], True),
             ([{"device_id": "other", "bm_stat": "x", "bm_stat_received": 0}], False),
+            # After a Bridge restart only the recipe list is restored, not the last status
+            ([{"device_id": "abc", "rz": "0X45X45X15X0X0X0X0X0X0X0X0X70X103X60X0X0X0X0X0.Test", "rz_received": 1}], True),
+            ([{"device_id": "abc", "rz_received": 1}], False),
             ([], False),
         ):
             session = types.SimpleNamespace(get=lambda *a, body={"now": 1000, "devices": devices}, **k: Response(body))

@@ -250,8 +250,11 @@ class SpeidelBraumeisterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._bridge_knows_device = False
             return None
         self._bridge_failures = 0
+        # The device sends through the Bridge if the Bridge has its status or its recipe
+        # list; after a Bridge restart only the recipe list is restored (from disk)
         self._bridge_knows_device = any(
-            device.get("device_id", "").lower() == device_id.lower() and device.get("bm_stat")
+            device.get("device_id", "").lower() == device_id.lower()
+            and (device.get("bm_stat") or device.get("rz"))
             for device in status.get("devices", [])
         )
         self._remember_recipes(recipes_from_bridge(status, device_id))
